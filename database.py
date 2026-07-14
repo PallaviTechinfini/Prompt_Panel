@@ -10,7 +10,7 @@ logger = logging.getLogger(__name__)
 # 🔥 UPDATE THESE
 DB_CONFIG = {
     "host": Config.HOST,
-    "user": Config.USER,
+    "user": Config.DATABASE_USER,
     "password": Config.DATABASE_PASSWORD,
     "database": Config.DATABASE
 }

@@ -45,7 +45,7 @@ class Config:
     #Database credentials
 
     HOST=os.getenv("HOST")
-    USER=os.getenv("USER")
+    DATABASE_USER=os.getenv("DATABASE_USER")
     DATABASE_PASSWORD=os.getenv("DATABASE_PASSWORD")
     DATABASE=os.getenv("DATABASE")
 
