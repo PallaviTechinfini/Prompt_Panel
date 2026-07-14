@@ -1,0 +1,2023 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Smart AI Assistant — Find precision-engineered components with AI-powered product recommendations, specifications, and instant quotes." />
+  <title>Smart Part Finder AI Assistant</title>
+</head>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+  --bg: #f8f9fc;
+  --bg-surface: #ffffff;
+  --bg-glass: rgba(255,255,255,0.85);
+  --fg: #1a1d2e;
+  --fg-muted: #6b7280;
+  --primary: #0891b2;
+  --primary-light: #06b6d4;
+  --primary-bg: rgba(8,145,178,0.08);
+  --primary-fg: #ffffff;
+  --accent: #7c3aed;
+  --accent-bg: rgba(124,58,237,0.08);
+  --border: #e5e7eb;
+  --border-light: #f0f1f4;
+  --card: #ffffff;
+  --muted-bg: #f1f5f9;
+  --shadow-sm: 0 1px 3px rgba(0,0,0,0.06);
+  --shadow-md: 0 4px 16px rgba(0,0,0,0.08);
+  --shadow-lg: 0 8px 30px rgba(0,0,0,0.1);
+  --shadow-glow: 0 0 30px rgba(8,145,178,0.15);
+  --radius: 12px;
+  --font-display: 'Inter', system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, Cantarell, Noto Sans, Arial, sans-serif;
+  --font-heading: var(--font-display);
+  --font-body: var(--font-display);
+}
+
+body {
+  font-family: var(--font-body);
+  background: var(--bg);
+  color: var(--fg);
+  line-height: 1.6;
+  overflow-x: hidden;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+h1, h2, h3, h4 { font-family: var(--font-heading); letter-spacing: -0.02em; }
+
+/* ========== HERO ========== */
+.hero {
+  position: relative;
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 30%, #f0fdf4 60%, #faf5ff 100%);
+}
+.hero::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse at 20% 50%, rgba(8,145,178,0.08) 0%, transparent 50%),
+    radial-gradient(ellipse at 80% 20%, rgba(124,58,237,0.06) 0%, transparent 50%),
+    radial-gradient(ellipse at 50% 100%, rgba(8,145,178,0.04) 0%, transparent 50%);
+  pointer-events: none;
+}
+.hero-grid {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(8,145,178,0.06) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(8,145,178,0.06) 1px, transparent 1px);
+  background-size: 60px 60px;
+  pointer-events: none;
+}
+.hero-content { position: relative; z-index: 2; text-align: center; padding: 2rem; max-width: 900px; }
+.hero-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 20px;
+  border-radius: 50px;
+  background: var(--bg-glass);
+  backdrop-filter: blur(20px);
+  border: 1px solid var(--border);
+  margin-bottom: 2rem;
+  font-size: 0.8rem;
+  color: var(--primary);
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  font-family: var(--font-body);
+  box-shadow: var(--shadow-sm);
+  animation: fadeInUp 0.6s ease;
+}
+.hero-badge .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--primary); animation: pulse 2s ease-in-out infinite; }
+.hero h1 { font-family: var(--font-display); font-size: clamp(2.5rem, 7vw, 5.5rem); font-weight: 800; line-height: 1.1; margin-bottom: 1.5rem; animation: fadeInUp 0.8s ease 0.2s both; }
+.hero h1 .text-primary { color: var(--primary); }
+.hero p.subtitle { font-family: var(--font-heading); font-size: clamp(1.1rem, 2.5vw, 1.4rem); color: var(--fg-muted); max-width: 600px; margin: 0 auto 2.5rem; line-height: 1.6; animation: fadeInUp 0.8s ease 0.4s both; }
+.hero-cta {
+  display: inline-flex; align-items: center; gap: 12px; padding: 16px 36px;
+  border-radius: var(--radius); background: var(--primary); color: var(--primary-fg);
+  font-family: var(--font-heading); font-size: 1.1rem; font-weight: 600;
+  text-transform: uppercase; letter-spacing: 1px; border: none; cursor: pointer;
+  box-shadow: var(--shadow-glow); transition: all 0.3s ease; animation: fadeInUp 0.6s ease 0.6s both;
+}
+.hero-cta:hover { transform: translateY(-2px); box-shadow: 0 0 40px rgba(8,145,178,0.3); background: var(--primary-light); }
+.hero-cta svg { width: 20px; height: 20px; }
+.scroll-indicator { position: absolute; bottom: 2rem; left: 50%; transform: translateX(-50%); color: var(--fg-muted); animation: bounce 2s infinite; cursor: pointer; }
+.scroll-indicator svg { width: 24px; height: 24px; }
+
+/* ========== CHAT SECTION ========== */
+.chat-section { display: none; }
+.chat-section.active { display: block; animation: fadeIn 0.6s ease; }
+.chat-header-bar {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 12px 24px; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border);
+  background: var(--bg-glass); backdrop-filter: blur(20px);
+}
+.chat-header-bar .label { display: flex; align-items: center; gap: 10px; font-family: var(--font-display); font-size: 0.75rem; letter-spacing: 3px; text-transform: uppercase; color: var(--primary); }
+.chat-header-bar .label .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--primary); animation: pulse 2s ease-in-out infinite; }
+.toggle-products-btn { display: none; align-items: center; gap: 8px; padding: 6px 14px; border-radius: 8px; border: none; background: transparent; color: var(--fg-muted); font-size: 0.8rem; font-family: var(--font-body); cursor: pointer; transition: all 0.2s; }
+.toggle-products-btn:hover { background: var(--muted-bg); color: var(--fg); }
+@media (min-width: 1024px) { .toggle-products-btn { display: flex; } }
+.chat-layout { display: flex; height: calc(100vh - 53px); }
+.chat-main { flex: 1 1 50%; display: flex; flex-direction: column; overflow: hidden; }
+.chat-top-bar { display: flex; align-items: center; justify-content: space-between; padding: 16px 24px; border-bottom: 1px solid var(--border); background: var(--bg-glass); backdrop-filter: blur(20px); }
+.chat-bot-info { display: flex; align-items: center; gap: 12px; }
+.bot-avatar { position: relative; width: 42px; height: 42px; border-radius: var(--radius); background: var(--primary-bg); display: flex; align-items: center; justify-content: center; }
+.bot-avatar svg { width: 22px; height: 22px; color: var(--primary); }
+.bot-avatar .status-dot { position: absolute; bottom: -2px; right: -2px; width: 12px; height: 12px; border-radius: 50%; background: #10b981; border: 2px solid var(--bg-surface); }
+.bot-name { font-family: var(--font-heading); font-size: 1rem; font-weight: 600; }
+.bot-status { font-size: 0.75rem; color: #10b981; }
+.reset-btn { padding: 8px; border-radius: 8px; border: none; background: transparent; color: var(--fg-muted); cursor: pointer; transition: all 0.2s; }
+.reset-btn:hover { background: var(--muted-bg); color: var(--fg); }
+.reset-btn svg { width: 16px; height: 16px; }
+.messages-area { flex: 1; overflow-y: auto; padding: 24px; display: flex; flex-direction: column; gap: 16px; }
+.message { display: flex; gap: 12px; animation: fadeInUp 0.3s ease; }
+.message.user { flex-direction: row-reverse; }
+.message-avatar { width: 32px; height: 32px; border-radius: 8px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.message-avatar svg { width: 16px; height: 16px; }
+.message.assistant .message-avatar { background: var(--primary-bg); color: var(--primary); }
+.message.user .message-avatar { background: var(--accent-bg); color: var(--accent); }
+.message-bubble { max-width: 80%; padding: 12px 16px; border-radius: var(--radius); font-size: 0.9rem; line-height: 1.7; }
+.message.assistant .message-bubble { background: var(--card); border: 1px solid var(--border); box-shadow: var(--shadow-sm); }
+.message.user .message-bubble { background: var(--accent-bg); border: 1px solid rgba(124,58,237,0.15); }
+.message-bubble strong { color: var(--primary); font-weight: 600; }
+.typing-indicator { display: none; gap: 12px; animation: fadeIn 0.3s ease; }
+.typing-indicator.active { display: flex; }
+.typing-indicator .message-avatar { background: var(--primary-bg); color: var(--primary); width: 32px; height: 32px; border-radius: 8px; display: flex; align-items: center; justify-content: center; }
+.typing-indicator .message-avatar svg { width: 16px; height: 16px; }
+.typing-bubble { padding: 12px 16px; border-radius: var(--radius); background: var(--card); border: 1px solid var(--border); box-shadow: var(--shadow-sm); display: flex; align-items: center; gap: 8px; font-size: 0.8rem; color: var(--fg-muted); }
+.typing-bubble .spinner { width: 16px; height: 16px; border: 2px solid var(--border); border-top-color: var(--primary); border-radius: 50%; animation: spin 0.8s linear infinite; }
+.chat-input-area { padding: 16px; border-top: 1px solid var(--border); background: var(--bg-glass); backdrop-filter: blur(20px); }
+.chat-input-form { display: flex; align-items: center; gap: 12px; }
+.chat-input-form input { flex: 1; padding: 14px 18px; border-radius: var(--radius); border: 1px solid var(--border); background: var(--muted-bg); font-family: var(--font-body); font-size: 0.9rem; color: var(--fg); outline: none; transition: all 0.2s; }
+.chat-input-form input::placeholder { color: var(--fg-muted); }
+.chat-input-form input:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(8,145,178,0.1); }
+.send-btn { padding: 14px; border-radius: var(--radius); border: none; background: var(--primary); color: var(--primary-fg); cursor: pointer; transition: all 0.2s; }
+.send-btn:disabled { opacity: 0.3; cursor: not-allowed; }
+.send-btn:not(:disabled):hover { box-shadow: var(--shadow-glow); }
+.send-btn svg { width: 16px; height: 16px; }
+
+/* ---- Products Panel ---- */
+.products-panel { display: none; flex: 1 1 50%; width: auto; flex-direction: column; border-left: 1px solid var(--border); background: #f8fafc; overflow: hidden; animation: slideInRight 0.4s ease; }
+.products-panel.visible { display: flex; }
+@media (max-width: 1023px) { .products-panel { display: none !important; } }
+.products-header { padding: 16px 16px 12px; background: #ffffff; border-bottom: 1px solid #e2e8f0; position: sticky; top: 0; z-index: 4; }
+.products-header h3 { display: flex; align-items: center; gap: 8px; font-size: 0.98rem; font-weight: 600; letter-spacing: -0.01em; color: #0f172a; }
+.products-header h3 svg { width: 20px; height: 20px; color: var(--primary); }
+.products-header p { margin-top: 4px; font-size: 0.78rem; color: #64748b; }
+.products-list, #products-list {
+  flex: 1; overflow-y: auto; padding: 16px;
+  display: grid !important;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)) !important;
+  gap: 16px !important;
+  align-content: start;
+  background: #f8fafc;
+  border-top: 1px solid #eef2f7;
+}
+@media (max-width: 1280px) { .products-list, #products-list { grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)) !important; } }
+@media (max-width: 1100px) { .products-list, #products-list { grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)) !important; padding: 12px; gap: 12px !important; } }
+
+/* ---- Product Cards ---- */
+.product-card { min-height: 320px; padding: 0; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; box-shadow: 0 2px 8px rgba(15,23,42,0.06); transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease; overflow: hidden; }
+.product-card:hover { transform: translateY(-3px); border-color: #cbd5e1; box-shadow: 0 10px 24px rgba(15,23,42,0.12); }
+.product-card-inner { display: flex; flex-direction: column; height: 100%; padding: 14px; gap: 12px; }
+.product-link { display: flex; flex-direction: column; gap: 8px; flex: 1; color: inherit; text-decoration: none; }
+.product-image { min-height: 128px; height: 128px; border-radius: 10px; border: 1px solid #e2e8f0; background: #f8fafc; display: flex; align-items: center; justify-content: center; padding: 8px; }
+.product-img-tag { width: 100%; height: 100%; object-fit: contain; }
+.product-name { min-height: 42px; font-size: 0.94rem; line-height: 1.4; font-weight: 600; color: #0f172a; display: -webkit-box; -webkit-line-clamp: 2; line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.product-sku { min-height: 18px; font-size: 0.74rem; color: #64748b; line-height: 1.35; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.availability { min-height: 30px; height: auto; border-radius: 999px; padding: 4px 10px; font-size: 0.72rem; font-weight: 600; line-height: 1.2; display: inline-flex; align-items: center; justify-content: center; width: fit-content; max-width: 100%; }
+.in-stock { background: #dcfce7; color: #166534; }
+.backorder, .eta { background: #fef3c7; color: #92400e; }
+.out { background: #fee2e2; color: #b91c1c; }
+.substitute { background: #ede9fe; color: #5b21b6; }
+.limited { background: #ffedd5; color: #9a3412; }
+.unknown { background: #e2e8f0; color: #475569; }
+.product-price-box { min-height: 40px; margin-top: auto; display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+.current-price { font-size: 1.02rem; font-weight: 700; color: #0f172a; letter-spacing: -0.01em; }
+.compare-price { font-size: 0.78rem; color: #94a3b8; text-decoration: line-through; }
+.discount-percent { font-size: 0.68rem; font-weight: 700; color: #0f766e; background: #ccfbf1; border: 1px solid #99f6e4; border-radius: 999px; padding: 2px 8px; }
+.add-to-cart-btn { width: 100%; margin-top: auto; border: 1px solid transparent; border-radius: 10px; padding: 10px 12px; font-size: 0.84rem; font-weight: 600; line-height: 1.2; background: #0f766e; color: #ffffff; cursor: pointer; transition: background-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease; }
+.add-to-cart-btn:hover:not(:disabled) { background: #0d5f59; transform: translateY(-1px); box-shadow: 0 6px 14px rgba(15,118,110,0.22); }
+.add-to-cart-btn:disabled { background: #cbd5e1; color: #475569; cursor: not-allowed; box-shadow: none; }
+.view-substitute-btn { display: flex; align-items: center; justify-content: center; gap: 6px; width: 100%; margin-top: auto; border: 1.5px solid #7c3aed; border-radius: 10px; padding: 10px 12px; font-size: 0.84rem; font-weight: 600; line-height: 1.2; background: #ffffff; color: #7c3aed; text-decoration: none; text-align: center; cursor: pointer; transition: background-color 0.2s ease, color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease; }
+.view-substitute-btn:hover { background: #7c3aed; color: #ffffff; transform: translateY(-1px); box-shadow: 0 6px 14px rgba(124,58,237,0.22); }
+.product-skeleton-card { height: 15rem; padding: 15px; background: #fff; border: 1px solid var(--border); border-radius: 12px; display: flex; flex-direction: column; gap: 10px; }
+.skeleton-block { background: linear-gradient(90deg, #eef2f7 25%, #f7f9fc 37%, #eef2f7 63%); background-size: 400% 100%; border-radius: 8px; animation: shimmer 1.2s ease-in-out infinite; }
+.skeleton-image { width: 100%; height: 80px; }
+.skeleton-title { width: 85%; height: 14px; }
+.skeleton-subtitle { width: 60%; height: 12px; }
+.skeleton-footer { margin-top: auto; width: 45%; height: 12px; }
+@keyframes shimmer { 0% { background-position: 100% 50%; } 100% { background-position: 0% 50%; } }
+
+/* ---- Causes ---- */
+#causes-section { padding: 12px 16px 0; background: #f8fafc; }
+.causes-wrapper { position: relative; background: #fffbeb; border: 1px solid #fde68a; border-left: 4px solid #f59e0b; border-radius: 12px; padding: 14px 16px; box-shadow: 0 2px 8px rgba(15,23,42,0.06); animation: causesSlideIn 0.24s ease; transition: transform 0.2s ease, box-shadow 0.2s ease; overflow: hidden; }
+.causes-wrapper::before { content: ""; position: absolute; left: 12px; top: 12px; width: 22px; height: 22px; border-radius: 999px; background: rgba(245,158,11,0.16); border: 1px solid rgba(217,119,6,0.26); }
+.causes-wrapper:hover { transform: translateY(-2px); border-color: #fcd34d; box-shadow: 0 10px 20px rgba(15,23,42,0.1); }
+.causes-title { position: relative; z-index: 1; font-size: 0.9rem; font-weight: 700; color: #92400e; margin-bottom: 10px; display: flex; align-items: center; gap: 8px; line-height: 1.35; }
+.causes-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.causes-list li { position: relative; padding-left: 14px; font-size: 0.8rem; color: #374151; line-height: 1.55; }
+.causes-list li::before { content: ""; position: absolute; left: 0; top: 0.62em; width: 6px; height: 6px; border-radius: 999px; background: #d97706; box-shadow: 0 0 0 3px rgba(245,158,11,0.16); }
+@keyframes causesSlideIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+/* ---- Suggestions (legacy, kept for context-switch fallback) ---- */
+.unified-suggestion-card { display: flex; flex-direction: column; gap: 10px; max-width: 85%; }
+.suggestion-title { font-weight: 500; margin-bottom: 4px; }
+.chat-suggestions-inline { display: flex; flex-wrap: wrap; gap: 8px; background: transparent !important; padding: 0 !important; }
+.chat-suggestion-btn { margin: 0 !important; font-size: 0.85rem; padding: 6px 14px; background: white; border: 1px solid var(--primary); color: var(--primary); border-radius: 18px; cursor: pointer; font-weight: 500; transition: all 0.2s; }
+.chat-suggestion-btn:hover { background: var(--primary); color: white; }
+.disabled-option { opacity: 0.5; cursor: not-allowed; pointer-events: none; }
+.selected-option { background-color: var(--primary); color: white; }
+
+/* ---- One-at-a-time question card ---- */
+.qcard-wrap {
+  display: flex;
+  gap: 12px;
+  animation: qSlideIn 0.32s cubic-bezier(0.22,1,0.36,1) both;
+}
+@keyframes qSlideIn {
+  from { opacity: 0; transform: translateX(28px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+.qcard {
+  max-width: 84%;
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-sm);
+  overflow: hidden;
+  transition: opacity 0.2s, border-color 0.2s;
+}
+/* Progress bar */
+.qcard-progress {
+  padding: 9px 14px 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.7rem;
+  color: var(--fg-muted);
+}
+.qcard-dots { display: flex; gap: 4px; }
+.qcard-dot {
+  width: 6px; height: 6px; border-radius: 50%;
+  background: var(--border);
+  transition: background 0.25s;
+}
+.qcard-dot.done   { background: #10b981; }
+.qcard-dot.active { background: var(--primary); }
+/* Body */
+.qcard-body { padding: 10px 14px 6px; }
+.qcard-question {
+  font-size: 0.89rem;
+  font-weight: 600;
+  color: var(--fg);
+  line-height: 1.5;
+  margin-bottom: 10px;
+}
+.qcard-options { display: flex; flex-wrap: wrap; gap: 7px; }
+.qcard-opt {
+  font-size: 0.83rem;
+  padding: 6px 14px;
+  background: #fff;
+  border: 1.5px solid var(--border);
+  color: var(--fg);
+  border-radius: 20px;
+  cursor: pointer;
+  font-weight: 500;
+  font-family: var(--font-body);
+  transition: border-color 0.15s, background 0.15s, color 0.15s;
+}
+.qcard-opt:hover:not(:disabled) {
+  border-color: var(--primary);
+  color: var(--primary);
+  background: var(--primary-bg);
+}
+.qcard-opt.chosen {
+  background: var(--primary);
+  color: #fff;
+  border-color: var(--primary);
+}
+.qcard-opt:disabled { opacity: 0.4; cursor: not-allowed; }
+/* Footer */
+.qcard-footer {
+  display: flex;
+  justify-content: flex-end;
+  padding: 6px 14px 10px;
+  border-top: 1px solid var(--border-light);
+  margin-top: 8px;
+}
+.qcard-skip {
+  font-size: 0.74rem;
+  color: #9ca3af;
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-family: var(--font-body);
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  transition: color 0.15s;
+  padding: 2px 0;
+}
+.qcard-skip:hover:not(:disabled) { color: #6b7280; }
+.qcard-skip:disabled { opacity: 0.35; cursor: not-allowed; }
+/* Answered / collapsed state */
+.qcard.answered {
+  opacity: 0.65;
+  border-color: var(--border-light);
+  box-shadow: none;
+}
+.qcard.answered .qcard-options { display: none; }
+.qcard.answered .qcard-footer  { display: none; }
+.qcard.answered .qcard-question {
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: var(--fg-muted);
+  margin-bottom: 3px;
+}
+.qcard-answer-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.81rem;
+  font-weight: 600;
+  color: var(--primary);
+  background: var(--primary-bg);
+  border-radius: 12px;
+  padding: 3px 10px;
+  margin-bottom: 6px;
+}
+.qcard-answer-pill.skipped {
+  color: #9ca3af;
+  background: var(--muted-bg);
+  font-style: italic;
+  font-weight: 400;
+}
+
+/* ---- Brand Dropdown ---- */
+.brand-dropdown { margin-top: 8px; border: 1px solid #ddd; border-radius: 8px; background: #fff; padding: 6px; width: 23rem; }
+.brand-list { max-height: 180px; overflow-y: auto; }
+.brand-item { padding: 6px 10px; cursor: pointer; border-radius: 6px; }
+.brand-item:hover { background: #f0f0f0; }
+.brand-search { width: 100%; padding: 6px; margin-bottom: 6px; }
+
+/* ---- Model Popup ---- */
+.model-popup-overlay {
+  position: fixed; inset: 0;
+  background: rgba(0,0,0,0.72);
+  display: flex; align-items: center; justify-content: center;
+  z-index: 9999;
+  backdrop-filter: blur(4px);
+  animation: mpFadeIn 0.2s ease;
+}
+@keyframes mpFadeIn { from { opacity: 0; } to { opacity: 1; } }
+.model-popup-card {
+  position: relative;
+  background: #fff;
+  border-radius: 16px;
+  max-width: 780px;
+  width: 94%;
+  box-shadow: 0 24px 60px rgba(0,0,0,0.3);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  animation: mpSlideUp 0.25s cubic-bezier(0.22,1,0.36,1);
+}
+@keyframes mpSlideUp { from { opacity:0; transform:translateY(24px); } to { opacity:1; transform:translateY(0); } }
+.model-popup-header {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 16px 20px;
+  border-bottom: 1px solid #e5e7eb;
+  background: #f8fafc;
+}
+.model-popup-title {
+  font-size: 0.95rem; font-weight: 600; color: #0f172a;
+  display: flex; align-items: center; gap: 8px;
+}
+.model-popup-title svg { color: var(--primary); flex-shrink: 0; }
+.model-popup-close {
+  width: 32px; height: 32px; border-radius: 8px;
+  background: #f1f5f9; border: none; cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 18px; color: #64748b;
+  transition: background 0.15s, color 0.15s;
+}
+.model-popup-close:hover { background: #fee2e2; color: #b91c1c; }
+.model-popup-img-wrapper {
+  width: 100%; height: 520px;
+  overflow: hidden; cursor: grab;
+  background: #f8fafc;
+  position: relative;
+  user-select: none;
+}
+.model-popup-img-wrapper:active { cursor: grabbing; }
+.model-popup-img {
+  width: 100%; height: 100%;
+  object-fit: contain;
+  transition: transform 0.12s ease;
+  transform-origin: center center;
+  pointer-events: none;
+}
+.model-popup-zoom-bar {
+  display: flex; align-items: center; justify-content: center; gap: 10px;
+  padding: 12px 20px;
+  border-top: 1px solid #e5e7eb;
+  background: #f8fafc;
+}
+.mp-zoom-btn {
+  width: 36px; height: 36px; border-radius: 8px;
+  border: 1px solid #e2e8f0; background: #fff;
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer; color: #374151; font-size: 18px; font-weight: 600;
+  transition: all 0.15s; flex-shrink: 0;
+}
+.mp-zoom-btn:hover { background: var(--primary-bg); border-color: var(--primary); color: var(--primary); }
+.mp-zoom-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+.mp-zoom-track {
+  flex: 1; max-width: 220px;
+  height: 4px; border-radius: 2px;
+  background: #e2e8f0;
+  position: relative; cursor: pointer;
+}
+.mp-zoom-fill {
+  height: 100%; border-radius: 2px;
+  background: var(--primary);
+  transition: width 0.1s;
+  pointer-events: none;
+}
+.mp-zoom-thumb {
+  position: absolute; top: 50%; transform: translate(-50%,-50%);
+  width: 14px; height: 14px; border-radius: 50%;
+  background: var(--primary); border: 2px solid #fff;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.2);
+  transition: left 0.1s;
+  pointer-events: none;
+}
+.mp-zoom-label {
+  font-size: 0.78rem; color: #64748b; font-weight: 500;
+  min-width: 40px; text-align: center;
+}
+.mp-hint {
+  font-size: 0.72rem; color: #94a3b8; text-align: center;
+  padding: 0 20px 10px;
+  background: #f8fafc;
+}
+
+/* ---- Contact card ---- */
+.contact-card { background: #fff3f3; border: 1px solid #ffcccc; padding: 12px; border-radius: 8px; margin-top: 10px; }
+.contact-title { font-weight: bold; margin-bottom: 6px; }
+.contact-item { font-size: 14px; margin: 4px 0; }
+
+/* ---- AI Chip (old) ---- */
+.ai-chip-wrapper { display: flex; flex-direction: row; gap: 10px; margin-top: 10px; overflow-x: auto; padding-bottom: 4px; }
+.ai-chip { background: #eef2ff; color: #3730a3; padding: 6px 10px; border-radius: 16px; font-size: 13px; cursor: pointer; border: 1px solid #c7d2fe; transition: 0.2s; }
+.ai-chip:hover { background: #e0e7ff; }
+
+/* ---- AI Suggestions in chat ---- */
+.ai-suggestion-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px;
+  margin-bottom: 8px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: background 0.2s, border-color 0.2s, transform 0.15s;
+  text-decoration: none;
+}
+.ai-suggestion-card:hover { background: #f0f9ff; border-color: #bae6fd; transform: translateY(-1px); }
+.ai-suggestion-img { width: 52px; height: 52px; object-fit: contain; border-radius: 8px; border: 1px solid #e2e8f0; flex-shrink: 0; background: #fff; }
+.ai-suggestion-body { flex: 1; min-width: 0; }
+.ai-suggestion-name { font-weight: 600; font-size: 0.82rem; color: #0f172a; margin-bottom: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ai-suggestion-sku { font-size: 0.72rem; color: #64748b; margin-bottom: 4px; }
+.ai-suggestion-reason { font-size: 0.75rem; color: #0891b2; font-style: italic; }
+.ai-suggestion-vendor { font-size: 0.75rem; color: #475569; font-weight: 500; }
+.ai-suggestion-price { font-weight: 700; font-size: 0.88rem; color: #0f172a; flex-shrink: 0; align-self: center; }
+
+/* ---- AI Suggestion — static (no catalog match) ---- */
+.ai-suggestion-card.static-card {
+  cursor: default;
+  pointer-events: none;
+  background: #f8f4ff;
+  border-color: #ddd6fe;
+}
+.ai-suggestion-card.static-card:hover { transform: none; background: #f8f4ff; border-color: #ddd6fe; }
+.ai-suggestion-badge {
+  display: inline-flex; align-items: center; gap: 4px;
+  font-size: 0.65rem; font-weight: 600; letter-spacing: 0.5px;
+  color: #7c3aed; background: #ede9fe; border: 1px solid #ddd6fe;
+  border-radius: 999px; padding: 2px 8px; margin-bottom: 4px;
+  width: fit-content;
+}
+.ai-suggestion-sku-row {
+  display: flex; align-items: center; gap: 6px; pointer-events: all;
+}
+.copy-part-btn {
+  display: inline-flex; align-items: center; justify-content: center;
+  padding: 3px 8px; border-radius: 6px; border: 1px solid #ddd6fe;
+  background: #fff; color: #7c3aed; cursor: pointer;
+  font-size: 0.7rem; font-weight: 600; gap: 4px;
+  transition: background 0.2s, color 0.2s;
+  flex-shrink: 0;
+}
+.copy-part-btn:hover { background: #7c3aed; color: #fff; border-color: #7c3aed; }
+.copy-part-btn svg { width: 11px; height: 11px; }
+
+/* ---- Toast ---- */
+.chat-toast { position: fixed; bottom: 80px; left: 50%; transform: translateX(-50%) translateY(20px); background: #333; color: white; padding: 10px 20px; border-radius: 25px; font-size: 14px; opacity: 0; transition: all 0.3s ease; z-index: 9999; }
+.chat-toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+.input-highlight { outline: 3px solid #4f46e5; box-shadow: 0 0 8px rgba(79,70,229,0.6); transition: all 0.3s ease; border-color: var(--primary) !important; box-shadow: 0 0 0 3px rgba(8,145,178,0.3) !important; }
+
+/* ---- No products ---- */
+.no-products { grid-column: 1 / -1; text-align: center; padding: 40px 20px; color: var(--fg-muted); font-size: 0.9rem; }
+
+/* ---- Post-product inline actions ---- */
+.post-action-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 24px;
+  border-top: 1px solid var(--border-light);
+  animation: fadeInUp 0.3s ease;
+}
+.post-action-divider {
+  font-size: 0.72rem;
+  color: var(--fg-muted);
+  letter-spacing: 0.5px;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.post-action-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 16px;
+  border-radius: 8px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  font-family: var(--font-body);
+  cursor: pointer;
+  transition: background 0.18s ease, color 0.18s ease, box-shadow 0.18s ease;
+  border: 1px solid transparent;
+  line-height: 1;
+  white-space: nowrap;
+}
+.post-action-btn svg { flex-shrink: 0; }
+.post-action-btn.new-chat {
+  background: #fef2f2;
+  color: #b91c1c;
+  border-color: #fecaca;
+}
+.post-action-btn.new-chat:hover {
+  background: #dc2626;
+  color: #fff;
+  border-color: #dc2626;
+  box-shadow: 0 3px 10px rgba(220,38,38,0.18);
+}
+.post-action-btn.continue-chat {
+  background: var(--primary-bg);
+  color: var(--primary);
+  border-color: rgba(8,145,178,0.25);
+}
+.post-action-btn.continue-chat:hover {
+  background: var(--primary);
+  color: #fff;
+  border-color: var(--primary);
+  box-shadow: 0 3px 10px rgba(8,145,178,0.2);
+}
+/* Disabled input overlay */
+.chat-input-form input:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  background: var(--muted-bg);
+}
+.send-btn:disabled { opacity: 0.3; cursor: not-allowed; }
+
+/* ---- Animations ---- */
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes fadeInUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes slideInRight { from { opacity: 0; transform: translateX(40px); } to { opacity: 1; transform: translateX(0); } }
+@keyframes bounce { 0%, 100% { transform: translateX(-50%) translateY(0); } 50% { transform: translateX(-50%) translateY(10px); } }
+@keyframes pulse { 0%, 100% { opacity: 0.4; } 50% { opacity: 1; } }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* ---- Model Selector Dropdown ---- */
+.model-selector-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.model-selector-label {
+  font-size: 0.72rem;
+  color: var(--fg-muted);
+  font-weight: 500;
+  white-space: nowrap;
+  letter-spacing: 0.3px;
+}
+.model-selector {
+  appearance: none;
+  -webkit-appearance: none;
+  background: var(--muted-bg)
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%236b7280' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E")
+    no-repeat right 8px center;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 6px 28px 6px 10px;
+  font-family: var(--font-body);
+  font-size: 0.78rem;
+  font-weight: 500;
+  color: var(--fg);
+  cursor: pointer;
+  transition: border-color 0.2s, box-shadow 0.2s;
+  min-width: 148px;
+}
+.model-selector:focus {
+  outline: none;
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(8,145,178,0.1);
+}
+.model-selector:hover { border-color: #94a3b8; }
+
+/* ---- Scrollbar ---- */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: var(--fg-muted); }
+
+@media (max-width: 640px) { .hero-stats { gap: 0.5rem; } .stat-card { padding: 8px 14px; } .stat-value { font-size: 0.9rem; } .messages-area { padding: 16px; } }
+</style>
+<body>
+
+  <!-- ========== HERO SECTION ========== -->
+  <section class="hero">
+    <div class="hero-grid"></div>
+    <div class="hero-content">
+      <div class="hero-badge">
+        <span class="dot"></span>
+        <span>AI-Powered Part Finder</span>
+      </div>
+      <h1>SMART <span class="text-primary">Part Finder</span><br />ASSISTANT</h1>
+      <p class="subtitle">Discover precision-engineered components with our AI assistant. Get instant product recommendations, specifications &amp; quotes.</p>
+      <button class="hero-cta" id="start-chat-btn">
+        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8V4H8"/><rect width="16" height="12" x="4" y="8" rx="2"/><path d="M2 14h2"/><path d="M20 14h2"/><path d="M15 13v2"/><path d="M9 13v2"/></svg>
+        Start AI Chat
+      </button>
+    </div>
+    <div class="scroll-indicator">
+      <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+    </div>
+  </section>
+
+  <!-- ========== CHAT SECTION ========== -->
+  <section id="chat-section" class="chat-section">
+    <div class="chat-header-bar">
+      <div class="label">
+        <span class="dot"></span>
+        AI Chat Console
+      </div>
+      <button class="toggle-products-btn" id="toggle-products">
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M15 3v18"/><path d="m8 9 3 3-3 3"/></svg>
+        Hide Products
+      </button>
+    </div>
+
+    <div class="chat-layout">
+      <!-- Chat main -->
+      <div class="chat-main">
+        <div class="chat-top-bar">
+          <div class="chat-bot-info">
+            <div class="bot-avatar">
+              <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8V4H8"/><rect width="16" height="12" x="4" y="8" rx="2"/><path d="M2 14h2"/><path d="M20 14h2"/><path d="M15 13v2"/><path d="M9 13v2"/></svg>
+              <span class="status-dot"></span>
+            </div>
+            <div>
+              <div class="bot-name">Part Finder AI Assistant</div>
+              <div class="bot-status">Online — Ready to help</div>
+            </div>
+          </div>
+          <div class="model-selector-wrap">
+            <span class="model-selector-label">Model:</span>
+            <select class="model-selector" id="model-selector" title="Select ChatGPT model">
+              <optgroup label="GPT-4o">
+                <option value="gpt-4o" selected>GPT-4o</option>
+                <option value="gpt-4o-mini">GPT-4o Mini</option>
+              </optgroup>
+              <optgroup label="GPT-4">
+                <option value="gpt-4-turbo">GPT-4 Turbo</option>
+                <option value="gpt-4">GPT-4</option>
+              </optgroup>
+              <optgroup label="GPT-3.5">
+                <option value="gpt-3.5-turbo">GPT-3.5 Turbo</option>
+              </optgroup>
+              <optgroup label="o-series (Reasoning)">
+                <option value="o1">o1</option>
+                <option value="o1-mini">o1-mini</option>
+                <option value="o3-mini">o3-mini</option>
+              </optgroup>
+            </select>
+          </div>
+
+          <button class="reset-btn" id="reset-btn" title="Reset chat">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></svg>
+          </button>
+        </div>
+
+        <div class="messages-area" id="messages-area"></div>
+
+        <div class="typing-indicator" id="typing-indicator" style="padding: 0 24px 16px;">
+          <div class="message-avatar">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8V4H8"/><rect width="16" height="12" x="4" y="8" rx="2"/><path d="M2 14h2"/><path d="M20 14h2"/><path d="M15 13v2"/><path d="M9 13v2"/></svg>
+          </div>
+          <div class="typing-bubble">
+            <div class="spinner"></div>
+            Analyzing catalog...
+          </div>
+        </div>
+
+        <div class="chat-input-area">
+          <form class="chat-input-form" id="chat-form">
+            <input type="text" id="chat-input" placeholder="Search by model or part number, explore parts, or troubleshoot your appliance..." autocomplete="off" />
+            <button type="submit" class="send-btn" id="send-btn" disabled>
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>
+            </button>
+          </form>
+        </div>
+      </div>
+
+      <!-- Products Panel -->
+      <aside class="products-panel visible" id="products-panel">
+        <div class="products-header">
+          <h3>
+            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m7.5 4.27 9 5.15"/><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg>
+            Suggested Products
+          </h3>
+          <p>Based on your conversation</p>
+        </div>
+        <div id="causes-section"></div>
+        <div class="products-list" id="products-list"></div>
+      </aside>
+    </div>
+  </section>
+
+  <script>
+    const startChatBtn    = document.getElementById("start-chat-btn");
+    const heroSection     = document.querySelector(".hero");
+    const chatSection     = document.getElementById("chat-section");
+    const messagesArea    = document.getElementById("messages-area");
+    const chatInput       = document.querySelector(".chat-input-form input");
+    const chatForm        = document.querySelector(".chat-input-form");
+    const typingIndicator = document.getElementById("typing-indicator");
+    const resetBtn        = document.getElementById("reset-btn");
+    const productsList    = document.getElementById("products-list");
+    const sendBtn         = document.getElementById("send-btn");
+    const causesSection   = document.getElementById("causes-section");
+
+    let isTyping   = false;
+    let chatMemory = null;
+    let selectedModel = "gpt-4o";
+
+    const modelSelector = document.getElementById("model-selector");
+    modelSelector.addEventListener("change", () => {
+      selectedModel = modelSelector.value;
+    });
+
+    const BRAND_LIST = [{"brands":["Acer","Aeonair","Affinity","Air King","Airquest","Airtouch","Aiwa","Akai","All Points","Alpine","Alto Shaam","Amana","American Hakko","American Metal Filte","American Standard","Aoc/Epi","Apple","Appli Parts","Appliance Parts","Apw Wyott","Arcoaire","Ariens","Armstrong","Astra","Asus","Audiovox","Avanti","Avent","Averatec","Axis","Ayp Craftsman","B Green Innovations","B-Air","Backer Ehp","Bad Part Number","Bakers Pride","Baratza","Barry Restore It All","Bastian Solutions","Battery Technology","Baxter","Beckman Industrial","Beko","Belimo","Benq Usa","Berkel","Bertazzoni","Beverage Air","Binatone Electronics","Bionaire","Bissell","Bizerba","BKI","Black & Decker","Blodgett","Blomberg","Bloomfield","Blu Products","Blue Ember","Bluebird","Bluedri","Bolens","Bosch","Bose","Bostitch","Boston Acoustics","Bowers & Wilkins","Boxes","Braun","Breville","Briggs Power","Briggs Stratton","Brilliant Ink & Tone","Brilliant Scents","Britelite Refurbish","Broan","Broil King","Broil-Mate","Broilmaster","Broksonic","Brookstone","Brother","Brown Stove","Bunn","Cafe Ge Appliance","Calphalon","Calspa","Camp Chef","Campbell Hausfeld","Canon","Carter-Hoffmann","Casio","Ccs","Cell Phone Parts","Chamberlain","Champion","Champion Moyer Diebel","Char-Broil","Chemtronics","Chicago Pneumatic","Chipquik","Cielo","Circuit City Service","Clarion","Classen","Cleco","Cleveland","Climate Master","Cma Dish Machines","Coby (Refurbish)","Coleman","Comfortmaker","Commercial Cooking","Compaq","Computer","Computer And Mobile","Continental Fan","Convotherm","Cooper","Cornelius","Cps Products","Craftsman","Crary Bear Cat","Crc America","Cres Cor","Criterion","Cub Cadet","Cuisinart","Curlin","Dacor","Daewoo","Daikin","Danby","Day & Night","Delfield","Dell","Delonghi","Delta","Denon","Dewalt","Digitenna","Diversitech Inc","Dngo International","Dremel","Duke","Dundas Jafine Inc","Dynabrade","E-Machine","Echo","Edlund","Ego","Electrolux","Electrolux Pro","Electrosound","Element","Elenco Electronics","Elica","Emerson","Encompass","Epson","Espresso Accessories","Eureka","Eveready Battery Co.","Exact Replacement","Ez-Flo","Fbd","Fedders","Federal Industries","Fein","Fisher & Paykel","Flex","Fluke","Follett","Foxconn","Friedrich","Frigidaire","Front Projector Lamp","Frymaster","Fujitsu","Funai","Gaggenau","Gaming Parts","Garland","Garmin","Gateway","Gaylord","Gc-Thorsen","GE","Generac Delco","Genie","Get It Clean","Gillette","Globe","Go Plus Lighting","Go Video","Goliath Smart Phones","Golite","Google","Graco","Green Choice","Green Choice Parts","Groen","Guardsman","Haier","Hamilton Beach","Hannspree","Harmon Kardon","Hatco","Heatcraft","Heil","Henny Penny","Hestan","High Capacity","Hisense","Hitachi","Hiteker","Hobart","Homelite","Honda","Hoover","Horizon Fitness","Hospira","Hotpoint","HP","Hughes","Hunter","Husqvarna","Hvac Parts","I-Symphony","Ibm","Ice-O-Matic","Ikea","Ilo","Infocus","Inglis","Inovate","Insignia","Intel","Intl Enviormental Co","J.W. Harris","JBL","JBT","Jenn-Air","Jensen","Jet","JVC","JVC/Amtran","Keeprite","Kef Audio","Kelon","Kelvinator","Kenmore","Kenwood","Kitchen Aid","Kitchenaid","Knoca","Kodak","Kohler","Konica Minolta","Konka","Kova","Kyocera","Kyocera Mita","Lasko","Lelit","Lenovo","Lexmark","LG","Liebherr","Lokring Appliance","Luxor","Lynx","Ma-Line","Magic Chef","Magnavox","Majestic","Makita","Manitowoc Ice","Marantz","Marshall Air","Matsushita","Maxell","Maytag","Medex","Metabo Hpt","Microsoft","Midea","Midland Metal","Milwaukee","Miracle Remote","Mitsubishi","Mk Diamond","Moffat","Mr Coffee","Mrcool","MSI","Mtx Speakers","Murray","Napoleon","Nec","Nespresso","Nextbook Usa","Nexxtech","Nordictrack","Norelco","Nortek","Not For Resale","Nu-Vu","Nutone","Observation Stsyems","Odyssey","Okidata","Olevia","Olympus","Onkyo","Opal Icemakers","Optoma","Oral-B","Orion","Oster","Panasonic","Partstore","Peerless Premier","Petra","Philips","Philips Garment Care","Philips Health Solut","Philips Healthy Cook","Philips Purifiers","Philmore","Pioneer","Plasmair","Polaroid","Polk","Polti","Porter Cable","Powermate","Presto","Proform","Proscan","Protech","Proview","Quantum View","Raypak","Rca","Repair Jig","Reznor","Ricoh","Ridgid","Robertshaw","Roper","Runco","Ruud","Ryobi","Saeco","Samsung","Sanyo","Sceptre","Scotsman","Seiki","Senseo","Sharp","Sigmac Usa","Silhouette","Small Appliance Product","Smeg","Snapper","Sonicare","Sony","Speed Queen","Sub-Zero","Supplies","SVA","Sylvania","Symphonic","Tappan","TCL","Tecumseh","Tempstar","Tempur-Pedic","Test Parts","Thermador","Tile","Toshiba","Troy Bilt","Turbochef","Twin Eagles","U-Line","Verge","Viking","Viore","Vivitek","Vizio","Vizio-Foxconn","Vizio-Tpv","Vizparts","Watts","Weber","Welton","Westinghouse","Whirlpool","Xerox","Yamaha"]}];
+
+    const APPLIANCE_SYNONYMS = {
+      refrigerator: ["fridge", "refrigerator", "fridges"],
+      freezer: ["freezer", "deep freezer"],
+      washer: ["washer", "washing machine", "wash machine"],
+      dryer: ["dryer", "clothes dryer"],
+      oven: ["oven", "ovens"],
+      cooktops: ["cooktop", "cooktops", "stove"],
+      microwave: ["microwave", "microwave oven"],
+      dishwasher: ["dishwasher", "dish washer"],
+      air_conditioner: ["ac", "air conditioner", "aircon", "a/c"],
+    };
+
+    const MODEL_DATA = [
+      { Image: "https://cdn.shopify.com/s/files/1/0638/4887/4142/files/Aerator.png?v=1722421247", Category: "Aerator" },
+      { Image: "https://cdn.shopify.com/s/files/1/0638/4887/4142/files/Auger.png?v=1722421251", Category: "Auger" },
+      { Image: "https://cdn.shopify.com/s/files/1/0638/4887/4142/files/Central_Air_Conditioner.png?v=1722420594", Category: "Central Air Conditioner" },
+      { Image: "https://cdn.shopify.com/s/files/1/0638/4887/4142/files/Cooktop.png?v=1722418701", Category: "Cooktops" },
+      { Image: "https://cdn.shopify.com/s/files/1/0638/4887/4142/files/Compressor.png?v=1722421269", Category: "Compressor" },
+      { Image: "https://cdn.shopify.com/s/files/1/0638/4887/4142/files/Dehumidifier.png?v=1722419657", Category: "Dehumidifier" },
+      { Image: "https://cdn.shopify.com/s/files/1/0638/4887/4142/files/Dishwasher.png?v=1722418831", Category: "Dishwasher" },
+      { Image: "https://cdn.shopify.com/s/files/1/0638/4887/4142/files/Disposer.png?v=1722419713", Category: "Disposer" },
+      { Image: "https://cdn.shopify.com/s/files/1/0638/4887/4142/files/Dryer.png?v=1722419764", Category: "Dryer" },
+      { Image: "https://cdn.shopify.com/s/files/1/0638/4887/4142/files/Freezer.png?v=1722419828", Category: "Freezer" },
+      { Image: "https://cdn.shopify.com/s/files/1/0638/4887/4142/files/Furnace.png?v=1722420597", Category: "Furnace" },
+      { Image: "https://cdn.shopify.com/s/files/1/0638/4887/4142/files/Microwave.png?v=1722419899", Category: "Microwave" },
+      { Image: "https://cdn.shopify.com/s/files/1/0638/4887/4142/files/Oven.png?v=1722419079", Category: "Oven" },
+      { Image: "https://cdn.shopify.com/s/files/1/0638/4887/4142/files/Refrigerator.png?v=1722419079", Category: "Refrigerator" },
+      { Image: "https://cdn.shopify.com/s/files/1/0638/4887/4142/files/Washer.png?v=1722419079", Category: "Washer" },
+    ];
+
+    /* ========================= ENABLE SEND BUTTON ========================= */
+    chatInput.addEventListener("input", () => {
+      sendBtn.disabled = chatInput.value.trim().length === 0;
+    });
+
+    causesSection.style.display = "none";
+
+    /* ========================= START CHAT ========================= */
+    startChatBtn.addEventListener("click", () => {
+      heroSection.style.display = "none";
+      chatSection.classList.add("active");
+      addMessage("assistant", "Hello 👋 I'm your Part Finder AI Assistant. Tell me the appliance issue, model number, brand, or part number.");
+    });
+
+    /* ========================= TOGGLE PRODUCTS PANEL ========================= */
+    const toggleBtn   = document.getElementById("toggle-products");
+    const productsPanel = document.getElementById("products-panel");
+    toggleBtn.addEventListener("click", () => {
+      const isVisible = productsPanel.classList.toggle("visible");
+      toggleBtn.innerHTML = isVisible
+        ? `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M15 3v18"/><path d="m8 9 3 3-3 3"/></svg> Hide Products`
+        : `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M15 3v18"/><path d="m8 9 3 3-3 3"/></svg> Show Products`;
+    });
+
+    /* ========================= DISABLE SUGGESTION BUTTONS ========================= */
+    function disableSuggestionButtons(container) {
+      if (!container) return;
+      container.querySelectorAll(".chat-suggestion-btn").forEach(btn => {
+        btn.disabled = true;
+        btn.classList.add("disabled-option");
+      });
+    }
+
+    /* ========================= ADD MESSAGE ========================= */
+    function addMessage(role, text) {
+      if (!text) return;
+      const message = document.createElement("div");
+      message.className = `message ${role}`;
+      const avatar = document.createElement("div");
+      avatar.className = "message-avatar";
+      avatar.innerHTML = role === "assistant" ? "🤖" : "👤";
+      const bubble = document.createElement("div");
+      bubble.className = "message-bubble";
+      bubble.innerText = text;
+      message.appendChild(avatar);
+      message.appendChild(bubble);
+      messagesArea.appendChild(message);
+      messagesArea.scrollTop = messagesArea.scrollHeight;
+    }
+
+    function addCustomMessage(role, element) {
+      if (!element) return;
+      const message = document.createElement("div");
+      message.className = `message ${role}`;
+      const avatar = document.createElement("div");
+      avatar.className = "message-avatar";
+      avatar.innerHTML = role === "assistant" ? "🤖" : "👤";
+      const bubble = document.createElement("div");
+      bubble.className = "message-bubble";
+      bubble.appendChild(element);
+      message.appendChild(avatar);
+      message.appendChild(bubble);
+      messagesArea.appendChild(message);
+      messagesArea.scrollTop = messagesArea.scrollHeight;
+    }
+
+    /* ========================= SEND MESSAGE ========================= */
+    async function sendMessage(text = null, answersPayload = null) {
+      const message = text || chatInput.value.trim();
+      if (!message || isTyping) return;
+
+      addMessage("user", message);
+      chatInput.value = "";
+      sendBtn.disabled = true;
+
+      document.querySelectorAll('.chat-suggestions').forEach(el => el.style.opacity = "0.5");
+
+      showProductsLoading();
+      typingIndicator.classList.add("active");
+      isTyping = true;
+
+      try {
+        // answersPayload carries the full [{question, answer}] list from the question queue
+        const body = { message, memory: chatMemory, model: selectedModel };
+        if (answersPayload && answersPayload.length > 0) {
+          body.answers = answersPayload;
+        }
+        const response = await fetch("/chat", {
+          method: "POST",
+          credentials: "include",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(body)
+        });
+
+        const data = await response.json();
+        console.log("data:", data);
+        chatMemory = data.memory;
+
+        typingIndicator.classList.remove("active");
+        isTyping = false;
+
+        if (!data) return;
+
+        const hasTextResponse  = data.question || data.response;
+        const hasSuggestions   = Array.isArray(data.suggestions) && data.suggestions.length > 0;
+        const hasCauses        = (data.causes || []).length > 0;
+        const hasProducts      = Array.isArray(data.products) && data.products.length > 0;
+        const hasAISuggestions = Array.isArray(data.ai_suggestions) && data.ai_suggestions.length > 0;
+
+        // 1. Main response text
+        // IMPORTANT: only render data.response as a plain bubble when there are
+        // NO suggestions, OR when the response text differs from the suggestion
+        // question text. This prevents the same message from appearing twice when
+        // renderUnifiedSuggestionCard already includes the question as its title.
+        if (data.question) addMessage("assistant", data.question);
+
+        const responseDuplicatedInSuggestions =
+          hasSuggestions &&
+          data.suggestions.some(s => s.question && s.question === data.response);
+
+        if (data.response && !responseDuplicatedInSuggestions) {
+          // For context_switch_pending, the response IS the question inside suggestions —
+          // suppress the plain bubble so it only shows once inside the card with buttons.
+          if (!data.context_switch_pending) {
+            addMessage("assistant", data.response);
+          }
+        }
+
+        // 1b. Order data cards (order_inquiry intent)
+        if (data.intent === "order_inquiry" && Array.isArray(data.order_data) && data.order_data.length > 0) {
+          renderOrderCards(data.order_data);
+        }
+
+        // 2. Causes panel (right side)
+        renderCauses(data.causes || []);
+
+        // 3. Suggestion buttons
+        const entities  = data.entities || {};
+        const appliance = entities.appliance || "";
+        if (data.suggestions && Array.isArray(data.suggestions)) {
+          const isContextSwitch = !!data.context_switch_pending;
+          renderUnifiedSuggestionCard(data.suggestions, appliance, isContextSwitch);
+        }
+
+        // 3b. After a context switch is applied, offer part-type quick-picks
+        //     so the user doesn't have to type from scratch.
+        if (data.context_switch_applied && appliance) {
+          const partSuggestionsMap = {
+            refrigerator: ["Water Filter", "Ice Maker", "Door Gasket", "Compressor", "Fan Motor", "Other"],
+            dishwasher:   ["Drain Pump", "Spray Arm", "Door Gasket", "Door Latch", "Control Board", "Other"],
+            washer:       ["Drain Pump", "Water Inlet Valve", "Belt", "Door Gasket", "Motor", "Other"],
+            dryer:        ["Heating Element", "Thermal Fuse", "Belt", "Drum Roller", "Thermostat", "Other"],
+            oven:         ["Heating Element", "Thermostat", "Door Gasket", "Igniter", "Control Board", "Other"],
+            range:        ["Heating Element", "Igniter", "Burner Cap", "Control Board", "Thermostat", "Other"],
+            microwave:    ["Magnetron", "Door Switch", "Turntable Motor", "Control Board", "Capacitor", "Other"],
+            freezer:      ["Compressor", "Door Gasket", "Thermostat", "Fan Motor", "Defrost Heater", "Other"],
+          };
+          const partOpts = partSuggestionsMap[appliance.toLowerCase()];
+          if (partOpts) {
+            renderUnifiedSuggestionCard([{
+              question: `What part do you need for your ${appliance}?`,
+              options: partOpts
+            }], appliance, false);
+          }
+        }
+
+        // 4. Algolia products panel (right side) — full catalog results live here ONLY
+        renderProducts(data.products || []);
+
+        // 5. ✅ AI suggestions in CHAT panel — pure AI/web-search picks only.
+        //    data.ai_suggestions can also contain re-ranked Algolia "catalog" picks
+        //    (source === "catalog"); those are already shown in the products panel
+        //    on the right, so we exclude them here to avoid duplicating Algolia
+        //    results in the chat panel.
+        const chatOnlyAISuggestions = (data.ai_suggestions || []).filter(
+          s => s.source === "ai_suggestion"
+        );
+        if (chatOnlyAISuggestions.length > 0) {
+          renderAISuggestionsInChat(chatOnlyAISuggestions);
+        }
+
+        // 6. Post-product action buttons — show whenever any product data was surfaced
+        if (hasProducts || hasAISuggestions) {
+          renderPostProductActions();
+        }
+
+        // 7. Fallback message
+        if (!hasTextResponse && !hasSuggestions && !hasCauses && !hasProducts && !hasAISuggestions) {
+          let fallbackMsg  = "❌ We couldn't find enough information to assist further.\n\n";
+          fallbackMsg += "You can try:\n- Checking your model number\n- Searching for a different part\n\n";
+          fallbackMsg += "📞 Contact: 877-968-4335\n";
+          fallbackMsg += "📧 Email: support@genuinereplacementparts.com";
+          addMessage("assistant", fallbackMsg);
+        }
+
+      } catch (error) {
+        console.error("error:", error);
+        typingIndicator.classList.remove("active");
+        isTyping = false;
+      }
+    }
+
+    /* ========================= AI SUGGESTIONS IN CHAT ========================= */
+    function renderAISuggestionsInChat(suggestions = []) {
+      if (!suggestions.length) return;
+
+      const fallbackImg = "https://cdn.shopify.com/s/files/1/0700/0293/3937/files/New_Project.png";
+
+      const wrapper = document.createElement("div");
+      wrapper.className = "message assistant";
+
+      const avatar = document.createElement("div");
+      avatar.className = "message-avatar";
+      avatar.innerHTML = "🤖";
+
+      const bubble = document.createElement("div");
+      bubble.className = "message-bubble";
+      bubble.style.cssText = "max-width: 85%; min-width: 520px;";
+
+      // Header — differs based on whether these are catalog or AI suggestions
+      const isAISuggestions = suggestions.some(s => s.source === "ai_suggestion");
+      const header = document.createElement("div");
+      header.style.cssText = "font-weight: 600; font-size: 0.88rem; margin-bottom: 10px; color: #0f172a;";
+      header.innerText = isAISuggestions ? "🤖 AI-suggested alternatives:" : "🎯 Top picks for you:";
+      bubble.appendChild(header);
+
+      suggestions.forEach(s => {
+        const isStatic = s.source === "ai_suggestion";
+        const full = s.full_product || {};
+
+        if (isStatic) {
+          // ── Static card: no link, no click, copy-part-number only ──
+          const card = document.createElement("div");
+          card.className = "ai-suggestion-card static-card";
+
+          const body = document.createElement("div");
+          body.className = "ai-suggestion-body";
+
+          // "AI Suggested" badge
+          const badge = document.createElement("div");
+          badge.className = "ai-suggestion-badge";
+          badge.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8V4H8"/><rect width="16" height="12" x="4" y="8" rx="2"/><path d="M2 14h2"/><path d="M20 14h2"/><path d="M15 13v2"/><path d="M9 13v2"/></svg> AI Suggested`;
+
+          const name = document.createElement("div");
+          name.className = "ai-suggestion-name";
+          name.innerText = s.name || "Part";
+
+          // SKU row with copy button
+          const skuRow = document.createElement("div");
+          skuRow.className = "ai-suggestion-sku-row";
+
+          const partNum = s.part_number || "";
+          const sku = document.createElement("div");
+          sku.className = "ai-suggestion-sku";
+          sku.innerText = partNum ? "🔧 " + partNum : "🔧 Part number unknown";
+
+          if (partNum) {
+            const copyBtn = document.createElement("button");
+            copyBtn.className = "copy-part-btn";
+            copyBtn.title = "Copy part number";
+            copyBtn.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg> Copy`;
+            copyBtn.addEventListener("click", (e) => {
+              e.stopPropagation();
+              navigator.clipboard.writeText(partNum).then(() => {
+                copyBtn.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg> Copied!`;
+                copyBtn.style.background = "#7c3aed";
+                copyBtn.style.color = "#fff";
+                setTimeout(() => {
+                  copyBtn.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg> Copy`;
+                  copyBtn.style.background = "";
+                  copyBtn.style.color = "";
+                }, 2000);
+              });
+            });
+            skuRow.appendChild(sku);
+            skuRow.appendChild(copyBtn);
+          } else {
+            skuRow.appendChild(sku);
+          }
+
+          const vendor = document.createElement("div");
+          vendor.className = "ai-suggestion-vendor";
+          vendor.innerText = s.vendor ? "🏬 " + s.vendor : "";
+
+          body.appendChild(badge);
+          body.appendChild(name);
+          body.appendChild(skuRow);
+          body.appendChild(vendor);
+
+          card.appendChild(body);
+          bubble.appendChild(card);
+
+        } else {
+          // ── Catalog card: clickable link as before ──
+          const slug = full.handle || full.objectID || "";
+          const redirectUrl = `https://genuinereplacementparts.com/products/${slug}`;
+
+          const card = document.createElement("a");
+          card.className = "ai-suggestion-card";
+          card.href = redirectUrl;
+          card.target = "_blank";
+
+          const img = document.createElement("img");
+          img.className = "ai-suggestion-img";
+          img.src = full.image || fallbackImg;
+          img.onerror = () => { img.src = fallbackImg; };
+          img.alt = s.name || full.title || "Part";
+
+          const body = document.createElement("div");
+          body.className = "ai-suggestion-body";
+
+          const name = document.createElement("div");
+          name.className = "ai-suggestion-name";
+          name.innerText = s.name || full.title || "Part";
+
+          const sku = document.createElement("div");
+          sku.className = "ai-suggestion-sku";
+          sku.innerText = "🔧 " + (s.part_number || full.sku || "");
+
+          const reason = document.createElement("div");
+          reason.className = "ai-suggestion-reason";
+          reason.innerText = s.short_reason || "";
+
+          body.appendChild(name);
+          body.appendChild(sku);
+          body.appendChild(reason);
+
+          const priceVal = Number(full.price);
+          if (priceVal && priceVal !== 99999) {
+            const price = document.createElement("div");
+            price.className = "ai-suggestion-price";
+            price.innerText = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" }).format(priceVal);
+            card.appendChild(img);
+            card.appendChild(body);
+            card.appendChild(price);
+          } else {
+            card.appendChild(img);
+            card.appendChild(body);
+          }
+
+          bubble.appendChild(card);
+        }
+      });
+
+      wrapper.appendChild(avatar);
+      wrapper.appendChild(bubble);
+      messagesArea.appendChild(wrapper);
+      messagesArea.scrollTop = messagesArea.scrollHeight;
+    }
+
+    /* ========================= ORDER CARDS ========================= */
+    function renderOrderCards(orders = []) {
+      if (!orders.length) return;
+      const wrapper = document.createElement("div");
+      wrapper.className = "message assistant";
+      const avatar = document.createElement("div");
+      avatar.className = "message-avatar";
+      avatar.innerHTML = "🤖";
+      const bubble = document.createElement("div");
+      bubble.className = "message-bubble";
+      bubble.style.cssText = "max-width: 92%; min-width: 280px; padding: 14px;";
+
+      const FULFILLMENT_EMOJI = { fulfilled: "✅", partial: "🔄", unfulfilled: "📦", restocked: "↩️" };
+
+      orders.forEach(order => {
+        const card = document.createElement("div");
+        card.style.cssText = "border:1px solid var(--border);border-radius:12px;padding:14px 16px;margin-bottom:12px;background:var(--muted-bg);";
+
+        const fulfillment = order.fulfillment_status || "unfulfilled";
+        const fIcon  = FULFILLMENT_EMOJI[fulfillment] || "📦";
+        const fLabel = fulfillment.replace(/_/g," ").replace(/\b\w/g, c => c.toUpperCase());
+        const pLabel = (order.financial_status || "unknown").replace(/_/g," ").replace(/\b\w/g, c => c.toUpperCase());
+        const sym    = order.currency_symbol || "$";
+        const conf   = order.confirmation_number ? `<span style="font-size:0.76rem;color:var(--fg-muted);"> · Confirmation: ${order.confirmation_number}</span>` : "";
+
+        let html = `
+          <div style="font-weight:700;font-size:0.96rem;margin-bottom:8px;">
+            ${fIcon} Order ${order.order_number}${conf}
+            <span style="font-size:0.78rem;color:var(--fg-muted);font-weight:400;float:right;">${order.created_at}</span>
+          </div>`;
+
+        if (order.cancelled_at) {
+          html += `<div style="font-size:0.83rem;color:#dc2626;margin-bottom:6px;">❌ Cancelled${order.cancel_reason ? ' — ' + order.cancel_reason.replace(/_/g,' ') : ''}</div>`;
+        } else {
+          html += `
+          <div style="font-size:0.83rem;color:var(--fg-muted);margin-bottom:6px;">
+            💳 Payment: <strong style="color:var(--fg);">${pLabel}</strong>
+            &nbsp;·&nbsp;
+            🚚 Fulfillment: <strong style="color:var(--fg);">${fLabel}</strong>
+          </div>
+          <div style="font-size:0.83rem;margin-bottom:8px;">
+            💰 Total: <strong>${sym}${order.total_price || '—'} ${order.currency || ''}</strong>
+          </div>`;
+        }
+
+        // Line items
+        const items = order.line_items || [];
+        if (items.length) {
+          html += `<div style="font-size:0.82rem;font-weight:600;margin-bottom:4px;">🛒 Items:</div>`;
+          items.forEach(li => {
+            const sku = li.sku ? ` <span style="color:var(--fg-muted);">(SKU: ${li.sku})</span>` : "";
+            html += `<div style="font-size:0.81rem;padding:3px 0 3px 8px;border-left:2px solid var(--border);">
+              ${li.quantity}× ${li.name}${sku} — <strong>${sym}${li.price}</strong>
+            </div>`;
+          });
+        }
+
+        // Tracking
+        const tracking = order.tracking || [];
+        if (tracking.length) {
+          html += `<div style="font-size:0.82rem;font-weight:600;margin:8px 0 4px;">📦 Tracking:</div>`;
+          tracking.forEach(t => {
+            const status = (t.status || "in transit").replace(/_/g," ").replace(/\b\w/g,c=>c.toUpperCase());
+            const trackLink = t.tracking_url
+              ? `<a href="${t.tracking_url}" target="_blank" style="color:var(--primary);font-size:0.78rem;display:block;margin-top:2px;">🔗 Track shipment</a>`
+              : "";
+            html += `<div style="font-size:0.81rem;padding:6px 10px;background:#f0fdf4;border-radius:6px;border:1px solid #bbf7d0;margin-bottom:4px;">
+              <strong>${t.company || "Carrier"}:</strong> ${t.tracking_number} — ${status}${trackLink}
+            </div>`;
+          });
+        } else if (fulfillment !== "fulfilled" && !order.cancelled_at) {
+          html += `<div style="font-size:0.81rem;color:var(--fg-muted);margin-top:8px;">⏳ Order is being prepared — tracking available once shipped.</div>`;
+        }
+
+        card.innerHTML = html;
+        bubble.appendChild(card);
+      });
+
+      wrapper.appendChild(avatar);
+      wrapper.appendChild(bubble);
+      messagesArea.appendChild(wrapper);
+      messagesArea.scrollTop = messagesArea.scrollHeight;
+    }
+
+    /* ========================= SHOW PRODUCTS LOADING ========================= */
+    function showProductsLoading() {
+      productsList.innerHTML = "";
+      productsList.style.display = "grid";
+      for (let i = 0; i < 6; i++) {
+        const skeleton = document.createElement("div");
+        skeleton.className = "product-skeleton-card";
+        skeleton.innerHTML = `
+          <div class="skeleton-block skeleton-image"></div>
+          <div class="skeleton-block skeleton-title"></div>
+          <div class="skeleton-block skeleton-subtitle"></div>
+          <div class="skeleton-block skeleton-footer"></div>
+        `;
+        productsList.appendChild(skeleton);
+      }
+    }
+
+    /* ========================= ONE-AT-A-TIME QUESTION QUEUE ========================= */
+    /*
+     * ARCHITECTURE:
+     * - Backend returns all questions at once in data.suggestions (e.g. Q1, Q2, Q3)
+     * - We queue them ALL locally and show one card at a time
+     * - Answering or skipping a question collapses that card and shows the next one
+     *   WITHOUT making any API call — answers are collected in _pendingAnswers
+     * - Only when the queue is empty do we send the final answer batch to the backend
+     * - This means the repeated-question bug is impossible: the API is never called
+     *   mid-queue, so it cannot return the same questions again
+     */
+    let _qQueue           = [];   // [{question, options}, ...]
+    let _qTotal           = 0;    // how many in this batch
+    let _qDone            = 0;    // how many answered/skipped so far
+    let _pendingAnswer    = null; // last real answer label (used to gate skip on last Q)
+    let _pendingAnswers   = [];   // ALL {question, answer} pairs collected this batch
+    let _currentAppliance = "";
+
+    function _qFlush() {
+      if (_qQueue.length === 0) {
+        // Queue exhausted — fire backend with ALL collected answers
+        const realAnswers = _pendingAnswers.filter(a => a.answer && a.answer.toLowerCase() !== "skip");
+        if (_pendingAnswers.length > 0) {
+          const summaryMsg = realAnswers.map(a => a.answer).join(", ") || "skip";
+          sendMessage(summaryMsg, [..._pendingAnswers]);
+          _pendingAnswers = [];
+          _pendingAnswer  = null;
+        }
+        return;
+      }
+      const block = _qQueue.shift();
+      _qRenderCard(block);
+    }
+
+    function _qRenderCard(block) {
+      const thisIndex = _qDone;
+
+      const wrap = document.createElement("div");
+      wrap.className = "qcard-wrap";
+
+      const av = document.createElement("div");
+      av.className = "message-avatar";
+      av.style.cssText = "width:32px;height:32px;border-radius:8px;display:flex;align-items:center;justify-content:center;flex-shrink:0;background:var(--primary-bg);color:var(--primary);";
+      av.innerHTML = "🤖";
+
+      const card = document.createElement("div");
+      card.className = "qcard";
+
+      // Progress dots (only when batch has >1 question)
+      if (_qTotal > 1) {
+        const prog = document.createElement("div");
+        prog.className = "qcard-progress";
+        prog.innerHTML = `<span>Q ${thisIndex + 1} of ${_qTotal}</span>`;
+        const dots = document.createElement("div");
+        dots.className = "qcard-dots";
+        for (let i = 0; i < _qTotal; i++) {
+          const d = document.createElement("span");
+          d.className = "qcard-dot" + (i < thisIndex ? " done" : i === thisIndex ? " active" : "");
+          dots.appendChild(d);
+        }
+        prog.appendChild(dots);
+        card.appendChild(prog);
+      }
+
+      const body = document.createElement("div");
+      body.className = "qcard-body";
+
+      const qText = document.createElement("div");
+      qText.className = "qcard-question";
+      qText.innerText = block.question || "";
+      body.appendChild(qText);
+
+      const optsWrap = document.createElement("div");
+      optsWrap.className = "qcard-options";
+
+      // collapse + advance queue (no API call)
+      function _resolve(label, skipped) {
+        // Always record the Q&A pair so the backend receives every answer
+        _pendingAnswers.push({
+          question: block.question || "",
+          answer: skipped ? "skip" : label
+        });
+        card.classList.add("answered");
+        const pill = document.createElement("div");
+        pill.className = skipped ? "qcard-answer-pill skipped" : "qcard-answer-pill";
+        pill.innerHTML = skipped
+          ? `<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg> Skipped`
+          : `<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg> ${label}`;
+        body.appendChild(pill);
+        _qDone++;
+        skipBtn.disabled = true;
+        setTimeout(_qFlush, 300);
+      }
+
+      // filter out "Skip" from options — we show our own skip button
+      const opts = (block.options || []).filter(o => o.toLowerCase() !== "skip");
+
+      opts.forEach(opt => {
+        const btn = document.createElement("button");
+        btn.className = "qcard-opt";
+        btn.innerText = opt;
+        btn.onclick = () => {
+          if (opt.toLowerCase() === "other" && (block.question || "").toLowerCase().includes("brand")) {
+            renderBrandDropdown(optsWrap);
+            return;
+          }
+          if (opt.toLowerCase() === "other") {
+            btn.classList.add("chosen");
+            optsWrap.querySelectorAll(".qcard-opt").forEach(b => b.disabled = true);
+            skipBtn.disabled = true;
+            chatInput.classList.add("input-highlight");
+            chatInput.focus();
+            showToast("Please type your specific requirement below.");
+            // Don't advance — user must type; when they submit, queue is already empty
+            _qQueue = [];
+            return;
+          }
+          if (opt === "Where to find my model number?") {
+            openModelNumberPopup(_currentAppliance);
+            return;
+          }
+          btn.classList.add("chosen");
+          optsWrap.querySelectorAll(".qcard-opt").forEach(b => b.disabled = true);
+          // Track last real answer for skip-gate; full list built in _resolve
+          _pendingAnswer = opt;
+          _resolve(opt, false);
+        };
+        optsWrap.appendChild(btn);
+      });
+
+      body.appendChild(optsWrap);
+      card.appendChild(body);
+
+      // Skip button in footer
+      // Rule: user must answer at least ONE question in the batch.
+      // So if this is the last question (_qQueue is now empty) and no real
+      // answer has been collected yet (_pendingAnswer === null), disable skip.
+      const footer = document.createElement("div");
+      footer.className = "qcard-footer";
+      const skipBtn = document.createElement("button");
+      skipBtn.className = "qcard-skip";
+      const isLastQuestion = _qQueue.length === 0;
+      const hasAnsweredOne = _pendingAnswer !== null;
+      if (isLastQuestion && !hasAnsweredOne) {
+        // Must answer this one — show skip as disabled with a tooltip
+        skipBtn.className = "qcard-skip";
+        skipBtn.disabled = true;
+        skipBtn.title = "Please answer at least one question";
+        skipBtn.innerHTML = `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="5 9 2 12 5 15"/><path d="M2 12h15"/><path d="m15 9 3 3-3 3"/></svg> Skip <span style="font-size:0.68rem;color:#ef4444;font-style:normal;">(answer at least one)</span>`;
+      } else {
+        skipBtn.innerHTML = `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="5 9 2 12 5 15"/><path d="M2 12h15"/><path d="m15 9 3 3-3 3"/></svg> Skip`;
+        skipBtn.onclick = () => {
+          optsWrap.querySelectorAll(".qcard-opt").forEach(b => b.disabled = true);
+          if (_qQueue.length === 0 && _pendingAnswer === null) {
+            _pendingAnswer = "skip";
+          }
+          _resolve("", true);
+        };
+      }
+      footer.appendChild(skipBtn);
+      card.appendChild(footer);
+
+      wrap.appendChild(av);
+      wrap.appendChild(card);
+      messagesArea.appendChild(wrap);
+      messagesArea.scrollTop = messagesArea.scrollHeight;
+    }
+
+    /* ========================= RENDER UNIFIED SUGGESTION CARD ========================= */
+    function renderUnifiedSuggestionCard(blocks = [], appliance, isContextSwitch = false) {
+      if (!Array.isArray(blocks) || blocks.length === 0) return;
+      _currentAppliance = appliance || _currentAppliance;
+
+      if (isContextSwitch) {
+        // Context switch: render inline (yes/no — no queue needed)
+        const message = document.createElement("div");
+        message.className = "message assistant";
+        const avatar = document.createElement("div");
+        avatar.className = "message-avatar";
+        avatar.innerHTML = "🤖";
+        const bubble = document.createElement("div");
+        bubble.className = "message-bubble unified-suggestion-card";
+        bubble.style.cssText = "border-left:3px solid var(--accent);background:linear-gradient(135deg,#faf5ff 0%,#f0f9ff 100%);";
+        blocks.forEach(block => {
+          if (block.question) {
+            const t = document.createElement("div");
+            t.className = "suggestion-title";
+            t.innerHTML = block.question.replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
+            t.style.cssText = "font-size:0.88rem;line-height:1.6;margin-bottom:10px;";
+            bubble.appendChild(t);
+          }
+          if (block.options) {
+            const row = document.createElement("div");
+            row.className = "chat-suggestions-inline";
+            block.options.forEach(opt => {
+              const btn = document.createElement("button");
+              btn.className = "chat-suggestion-btn";
+              if (opt.toLowerCase().includes("yes") || opt.toLowerCase().includes("start fresh"))
+                btn.style.cssText = "background:var(--accent);color:white;border-color:var(--accent);";
+              else if (opt.toLowerCase().includes("no") || opt.toLowerCase().includes("keep"))
+                btn.style.cssText = "color:var(--fg-muted);border-color:var(--border);";
+              btn.innerText = opt;
+              btn.onclick = () => {
+                btn.classList.add("selected-option");
+                row.querySelectorAll(".chat-suggestion-btn").forEach(b => { b.disabled = true; b.classList.add("disabled-option"); });
+                sendMessage(opt);
+              };
+              row.appendChild(btn);
+            });
+            bubble.appendChild(row);
+          }
+        });
+        message.appendChild(avatar);
+        message.appendChild(bubble);
+        messagesArea.appendChild(message);
+        messagesArea.scrollTop = messagesArea.scrollHeight;
+        return;
+      }
+
+      // Normal questions — feed into local queue
+      _qQueue        = [...blocks];
+      _qTotal        = blocks.length;
+      _qDone         = 0;
+      _pendingAnswer = null;
+      _qFlush();
+    }
+
+    /* ========================= BRAND DROPDOWN ========================= */
+    function renderBrandDropdown(container) {
+      if (container.querySelector(".brand-dropdown")) return;
+      const brandArray = BRAND_LIST[0]?.brands || [];
+      const dropdown = document.createElement("div");
+      dropdown.className = "brand-dropdown";
+      const search = document.createElement("input");
+      search.placeholder = "Search brand...";
+      search.className = "brand-search";
+      const listContainer = document.createElement("div");
+      listContainer.className = "brand-list";
+
+      function normalize(str) { return str.toLowerCase().replace(/\s+/g, ""); }
+      function renderList(filter = "") {
+        listContainer.innerHTML = "";
+        const filtered = brandArray.filter(b => normalize(b).includes(normalize(filter)));
+        if (!filtered.length) {
+          const empty = document.createElement("div");
+          empty.className = "brand-empty";
+          empty.innerText = "No brands found";
+          listContainer.appendChild(empty);
+          return;
+        }
+        filtered.forEach(brand => {
+          const item = document.createElement("div");
+          item.className = "brand-item";
+          item.innerText = brand;
+          item.onclick = (e) => { e.stopPropagation(); sendMessage(brand); cleanup(); };
+          listContainer.appendChild(item);
+        });
+      }
+      search.oninput = () => renderList(search.value);
+      renderList();
+      dropdown.appendChild(search);
+      dropdown.appendChild(listContainer);
+      container.appendChild(dropdown);
+      setTimeout(() => search.focus(), 0);
+
+      function handleOutsideClick(e) { if (!dropdown.contains(e.target)) cleanup(); }
+      function cleanup() { dropdown.remove(); document.removeEventListener("click", handleOutsideClick); }
+      setTimeout(() => document.addEventListener("click", handleOutsideClick), 0);
+    }
+
+    /* ========================= MODEL POPUP ========================= */
+    function normalizeAppliance(input) {
+      if (!input) return null;
+      const clean = input.toLowerCase().trim();
+      for (const [key, values] of Object.entries(APPLIANCE_SYNONYMS)) {
+        if (values.includes(clean)) return key;
+      }
+      return clean;
+    }
+
+    function getModelImage(appliance) {
+      if (!appliance) return null;
+      const normalized = normalizeAppliance(appliance);
+      const item = MODEL_DATA.find(d => {
+        const category = d.Category.toLowerCase();
+        if (category === normalized) return true;
+        if (category.includes(normalized)) return true;
+        return false;
+      });
+      return item ? item.Image : null;
+    }
+
+    function openModelNumberPopup(appliance) {
+      const imageUrl = getModelImage(appliance);
+      renderModelPopup(appliance, imageUrl);
+    }
+
+    function renderModelPopup(appliance, imageUrl) {
+      const MIN_SCALE = 1, MAX_SCALE = 5;
+      let scale = 1, posX = 0, posY = 0;
+      let isDragging = false, startX = 0, startY = 0;
+
+      // ── Overlay ──
+      const overlay = document.createElement("div");
+      overlay.className = "model-popup-overlay";
+      overlay.addEventListener("click", e => { if (e.target === overlay) close(); });
+
+      // ── Card ──
+      const card = document.createElement("div");
+      card.className = "model-popup-card";
+
+      // ── Header ──
+      const header = document.createElement("div");
+      header.className = "model-popup-header";
+
+      const titleEl = document.createElement("div");
+      titleEl.className = "model-popup-title";
+      titleEl.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/><line x1="11" y1="8" x2="11" y2="14"/><line x1="8" y1="11" x2="14" y2="11"/></svg>
+        Where to find the model number${appliance ? " — " + appliance : ""}`;
+
+      const closeBtn = document.createElement("button");
+      closeBtn.className = "model-popup-close";
+      closeBtn.innerHTML = "&times;";
+      closeBtn.title = "Close";
+      closeBtn.onclick = close;
+
+      header.appendChild(titleEl);
+      header.appendChild(closeBtn);
+      card.appendChild(header);
+
+      // ── Image wrapper ──
+      const imgWrapper = document.createElement("div");
+      imgWrapper.className = "model-popup-img-wrapper";
+
+      const img = document.createElement("img");
+      img.className = "model-popup-img";
+      if (imageUrl) { img.src = imageUrl; img.alt = "Model number location"; }
+      else { imgWrapper.style.cssText = "display:flex;align-items:center;justify-content:center;color:#94a3b8;font-size:0.9rem;"; imgWrapper.innerText = "No image available for this appliance."; }
+      imgWrapper.appendChild(img);
+      card.appendChild(imgWrapper);
+
+      // ── Zoom bar ──
+      const zoomBar = document.createElement("div");
+      zoomBar.className = "model-popup-zoom-bar";
+
+      const zoomOut = document.createElement("button");
+      zoomOut.className = "mp-zoom-btn";
+      zoomOut.title = "Zoom out";
+      zoomOut.innerHTML = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="8" y1="11" x2="14" y2="11"/></svg>`;
+
+      const track = document.createElement("div");
+      track.className = "mp-zoom-track";
+      const fill = document.createElement("div");
+      fill.className = "mp-zoom-fill";
+      const thumb = document.createElement("div");
+      thumb.className = "mp-zoom-thumb";
+      track.appendChild(fill);
+      track.appendChild(thumb);
+
+      const zoomIn = document.createElement("button");
+      zoomIn.className = "mp-zoom-btn";
+      zoomIn.title = "Zoom in";
+      zoomIn.innerHTML = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="11" y1="8" x2="11" y2="14"/><line x1="8" y1="11" x2="14" y2="11"/></svg>`;
+
+      const zoomLabel = document.createElement("div");
+      zoomLabel.className = "mp-zoom-label";
+      zoomLabel.innerText = "100%";
+
+      const resetBtn = document.createElement("button");
+      resetBtn.className = "mp-zoom-btn";
+      resetBtn.title = "Reset zoom";
+      resetBtn.style.fontSize = "0.7rem";
+      resetBtn.style.width = "auto";
+      resetBtn.style.padding = "0 10px";
+      resetBtn.innerText = "Reset";
+
+      zoomBar.appendChild(zoomOut);
+      zoomBar.appendChild(track);
+      zoomBar.appendChild(zoomIn);
+      zoomBar.appendChild(zoomLabel);
+      zoomBar.appendChild(resetBtn);
+      card.appendChild(zoomBar);
+
+      // ── Hint ──
+      const hint = document.createElement("div");
+      hint.className = "mp-hint";
+      hint.innerText = "Scroll to zoom · Click and drag to pan";
+      card.appendChild(hint);
+
+      overlay.appendChild(card);
+      document.body.appendChild(overlay);
+
+      // ── Zoom helpers ──
+      function clampPos() {
+        if (scale <= 1) { posX = 0; posY = 0; return; }
+        const w = imgWrapper.clientWidth, h = imgWrapper.clientHeight;
+        const maxX = (w * (scale - 1)) / 2;
+        const maxY = (h * (scale - 1)) / 2;
+        posX = Math.min(Math.max(posX, -maxX), maxX);
+        posY = Math.min(Math.max(posY, -maxY), maxY);
+      }
+
+      function applyZoom() {
+        clampPos();
+        img.style.transform = `scale(${scale}) translate(${posX / scale}px, ${posY / scale}px)`;
+        const pct = Math.round(scale * 100);
+        zoomLabel.innerText = pct + "%";
+        const t = (scale - MIN_SCALE) / (MAX_SCALE - MIN_SCALE) * 100;
+        fill.style.width = t + "%";
+        thumb.style.left = t + "%";
+        zoomOut.disabled = scale <= MIN_SCALE;
+        zoomIn.disabled  = scale >= MAX_SCALE;
+        imgWrapper.style.cursor = scale > 1 ? "grab" : "default";
+      }
+
+      function setScale(s, cx, cy) {
+        // cx/cy = pointer position relative to imgWrapper centre (optional)
+        const prev = scale;
+        scale = Math.min(Math.max(s, MIN_SCALE), MAX_SCALE);
+        if (cx !== undefined && prev !== scale) {
+          posX += cx * (1 - scale / prev);
+          posY += cy * (1 - scale / prev);
+        }
+        if (scale === MIN_SCALE) { posX = 0; posY = 0; }
+        applyZoom();
+      }
+
+      // Buttons
+      zoomIn.onclick  = () => setScale(scale + 0.5);
+      zoomOut.onclick = () => setScale(scale - 0.5);
+      resetBtn.onclick = () => { posX = 0; posY = 0; setScale(1); };
+
+      // Slider click
+      track.addEventListener("click", e => {
+        const rect = track.getBoundingClientRect();
+        const t = (e.clientX - rect.left) / rect.width;
+        setScale(MIN_SCALE + t * (MAX_SCALE - MIN_SCALE));
+      });
+
+      // Scroll wheel zoom
+      imgWrapper.addEventListener("wheel", e => {
+        e.preventDefault();
+        const rect = imgWrapper.getBoundingClientRect();
+        const cx = e.clientX - rect.left - rect.width / 2;
+        const cy = e.clientY - rect.top  - rect.height / 2;
+        const delta = e.deltaY < 0 ? 0.3 : -0.3;
+        setScale(scale + delta, cx, cy);
+      }, { passive: false });
+
+      // Drag to pan
+      imgWrapper.addEventListener("mousedown", e => {
+        if (scale <= 1) return;
+        isDragging = true;
+        startX = e.clientX - posX;
+        startY = e.clientY - posY;
+        imgWrapper.style.cursor = "grabbing";
+        e.preventDefault();
+      });
+      function onMove(e) {
+        if (!isDragging) return;
+        posX = e.clientX - startX;
+        posY = e.clientY - startY;
+        applyZoom();
+      }
+      function onUp() {
+        isDragging = false;
+        imgWrapper.style.cursor = scale > 1 ? "grab" : "default";
+      }
+      window.addEventListener("mousemove", onMove);
+      window.addEventListener("mouseup", onUp);
+
+      // Touch pinch-zoom
+      let lastTouchDist = null;
+      imgWrapper.addEventListener("touchstart", e => {
+        if (e.touches.length === 2) lastTouchDist = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
+      }, { passive: true });
+      imgWrapper.addEventListener("touchmove", e => {
+        if (e.touches.length === 2 && lastTouchDist) {
+          e.preventDefault();
+          const dist = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
+          setScale(scale * (dist / lastTouchDist));
+          lastTouchDist = dist;
+        }
+      }, { passive: false });
+      imgWrapper.addEventListener("touchend", () => { lastTouchDist = null; });
+
+      // Escape key
+      function onKey(e) { if (e.key === "Escape") close(); }
+      document.addEventListener("keydown", onKey);
+
+      function close() {
+        window.removeEventListener("mousemove", onMove);
+        window.removeEventListener("mouseup", onUp);
+        document.removeEventListener("keydown", onKey);
+        document.body.removeChild(overlay);
+      }
+
+      applyZoom(); // init state
+    }
+
+    /* ========================= RENDER CAUSES ========================= */
+    function renderCauses(causes = []) {
+      causesSection.innerHTML = "";
+      if (!Array.isArray(causes) || causes.length === 0) {
+        causesSection.style.display = "none";
+        return;
+      }
+      causesSection.style.display = "block";
+      const wrapper = document.createElement("div");
+      wrapper.className = "causes-wrapper";
+      wrapper.innerHTML = `
+        <div class="causes-title">⚠️ Possible Causes</div>
+        <ul class="causes-list">
+          ${causes.map(c => `<li>${escapeHtml(c)}</li>`).join("")}
+        </ul>
+      `;
+      causesSection.appendChild(wrapper);
+    }
+
+    /* ========================= POST-PRODUCT ACTIONS ========================= */
+    function renderPostProductActions() {
+      // Remove any previous instance
+      const existing = document.getElementById("post-product-action-msg");
+      if (existing) existing.remove();
+
+      // Disable the input until user decides
+      chatInput.disabled = true;
+      chatInput.placeholder = "Choose an option below to continue…";
+      sendBtn.disabled = true;
+
+      // Build a slim inline row — no avatar, no bubble card
+      const row = document.createElement("div");
+      row.className = "post-action-row";
+      row.id = "post-product-action-msg";
+
+      const divider = document.createElement("span");
+      divider.className = "post-action-divider";
+      divider.innerText = "What's next?";
+
+      // ── New Chat ──
+      const newChatBtn = document.createElement("button");
+      newChatBtn.className = "post-action-btn new-chat";
+      newChatBtn.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></svg>Start New Chat`;
+      newChatBtn.addEventListener("click", async () => {
+        row.remove();
+        messagesArea.innerHTML = "";
+        productsList.innerHTML = "";
+        causesSection.innerHTML = "";
+        causesSection.style.display = "none";
+        chatMemory = null;
+        // Re-enable input
+        chatInput.disabled = false;
+        chatInput.placeholder = "Search by model or part number, explore parts, or troubleshoot your appliance...";
+        sendBtn.disabled = true; // stays off until user types
+        await fetch("/reset-session", { method: "POST", credentials: "include" });
+        addMessage("assistant", "Hello 👋 I'm your Part Finder AI Assistant. Tell me the appliance issue, model number, brand, or part number.");
+      });
+
+      // ── Continue ──
+      const continueBtn = document.createElement("button");
+      continueBtn.className = "post-action-btn continue-chat";
+      continueBtn.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>Continue with This Part`;
+      continueBtn.addEventListener("click", () => {
+        row.remove();
+        // Re-enable input
+        chatInput.disabled = false;
+        chatInput.placeholder = "Search by model or part number, explore parts, or troubleshoot your appliance...";
+        chatInput.focus();
+      });
+
+      row.appendChild(divider);
+      row.appendChild(newChatBtn);
+      row.appendChild(continueBtn);
+      messagesArea.appendChild(row);
+      messagesArea.scrollTop = messagesArea.scrollHeight;
+    }
+
+    /* ========================= RENDER PRODUCTS PANEL ========================= */
+    function renderProducts(products = []) {
+      try {
+        productsList.innerHTML = "";
+        if (!Array.isArray(products) || products.length === 0) {
+          productsList.innerHTML = `<div class="no-products">No compatible products found for your selection.</div>`;
+          return;
+        }
+
+        productsList.style.display = "grid";
+        const fallbackImg = "https://cdn.shopify.com/s/files/1/0700/0293/3937/files/New_Project.png";
+
+        products.forEach((p, index) => {
+          try {
+            const slug = p.handle || p.objectID || "";
+            const redirectUrl = `https://genuinereplacementparts.com/products/${slug}`;
+            const card = document.createElement("div");
+            card.className = "product-card";
+            card.style.height = "23rem";
+
+            const imageTag = `<img src="${escapeHtml(p.image || fallbackImg)}" class="product-img-tag" onerror="this.onerror=null;this.src='${fallbackImg}';">`;
+
+            const priceVal = Number(p.price);
+            const comparePrice = Number(p.compare_at_price);
+            const formatPrice = (val) => new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" }).format(val);
+            let priceHtml = "";
+            if (priceVal && priceVal !== 99999) {
+              if (comparePrice && comparePrice > priceVal) {
+                const discount = Math.round(((comparePrice - priceVal) / comparePrice) * 100);
+                priceHtml = `<div class="product-price-box"><span class="compare-price">${formatPrice(comparePrice)}</span><span class="current-price">${formatPrice(priceVal)}</span><span class="discount-percent">${discount}% OFF</span></div>`;
+              } else {
+                priceHtml = `<div class="product-price-box"><span class="current-price">${formatPrice(priceVal)}</span></div>`;
+              }
+            }
+
+            const availability = p.availability || {};
+            let availabilityHtml = "";
+            switch (availability.status) {
+              case "in_stock":         availabilityHtml = `<div class="availability in-stock">🟢 In Stock</div>`; break;
+              case "backorder":        availabilityHtml = `<div class="availability backorder">🟡 On Order</div>`; break;
+              case "backorder_with_eta": availabilityHtml = `<div class="availability eta">🟡 Available by ${escapeHtml(availability.eta || "")}</div>`; break;
+              case "out_of_stock":     availabilityHtml = `<div class="availability out">🔴 Out Of Stock</div>`; break;
+              case "substitute":       availabilityHtml = `<div class="availability substitute">🔁 Substitute: <b>${escapeHtml(availability.substitute_part || "")}</b></div>`; break;
+              case "limited_stock":    availabilityHtml = `<div class="availability limited">🟠 Limited Stock</div>`; break;
+              case "no_barcode":       availabilityHtml = `<div class="availability unknown">⚪ No availability info</div>`; break;
+              case "not_checked":      availabilityHtml = `<div class="availability unknown">⚪ Checking...</div>`; break;
+              default:                 availabilityHtml = `<div class="availability unknown">⚪ Check availability</div>`;
+            }
+
+            const isNla      = p.is_nla === true || (p.product_type || "").toLowerCase() === "nla";
+            const isDisabled = !isNla && availability.status === "out_of_stock";
+
+            // NLA: build redirect URL from Shopify handle and show "View Substitute"
+            const substituteHandle = p.handle || p.objectID || "";
+            const substituteUrl    = `https://genuinereplacementparts.com/products/${substituteHandle}`;
+
+            const actionBtn = isNla
+              ? `<a href="${substituteUrl}" target="_blank" class="view-substitute-btn">
+                   <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+                   View Substitute
+                 </a>`
+              : `<button class="add-to-cart-btn" data-variant="${p.variant_id || p.objectID || ""}" data-id="${p.objectID || ""}" ${isDisabled ? "disabled" : ""}>
+                   ${isDisabled ? "Unavailable" : "Add to Cart"}
+                 </button>`;
+
+            card.innerHTML = `
+              <div class="product-card-inner">
+                <a href="${redirectUrl}" target="_blank" class="product-link">
+                  <div class="product-image">${imageTag}</div>
+                  <div class="product-name">${escapeHtml(p.title || "Part")}</div>
+                  <div class="product-sku">${escapeHtml(p.sku || "")}</div>
+                  ${availabilityHtml}
+                  ${priceHtml}
+                </a>
+                ${actionBtn}
+              </div>
+            `;
+            productsList.appendChild(card);
+          } catch (err) {
+            console.error(`Error rendering product at index ${index}:`, err, p);
+          }
+        });
+      } catch (error) {
+        console.error("renderProducts crashed:", error);
+        productsList.innerHTML = `<div style="color:red;">Something went wrong while loading products.</div>`;
+      }
+    }
+
+    /* ========================= ADD TO CART ========================= */
+    document.addEventListener("click", function (e) {
+      if (e.target.classList.contains("add-to-cart-btn")) {
+        // const variantId = e.target.dataset.variant;
+        // console.log("variant_id-:",variantId)
+        const variantId = "46707403227313";
+        if (!variantId) { console.error("No variant ID found"); return; }
+        e.target.innerText = "Adding...";
+        e.target.disabled = true;
+        fetch("https://spark236.myshopify.com/cart/add.js", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ id: variantId, quantity: 1 })
+        })
+        .then(res => res.json())
+        .then(data => {
+          e.target.innerText = "Added ✅";
+          setTimeout(() => { e.target.innerText = "Add to Cart"; e.target.disabled = false; }, 1500);
+          fetch('https://spark236.myshopify.com/cart.js').then(r => r.json()).then(cart => {
+            const cartCount = document.querySelector('.cart-count');
+            if (cartCount) cartCount.innerText = cart.item_count;
+          });
+          fetch("/track-event", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+        body: JSON.stringify({
+          product_id: productId || variantId,   // fallback
+          message_id: messageId || null,
+          event_type: "add_to_cart"
+        })
+      }).catch(err => console.error("Tracking error:", err));
+    })
+        .catch(err => {
+          console.error("Cart error:", err);
+          e.target.innerText = "Add to Cart";
+          e.target.disabled = false;
+        });
+      }
+    });
+
+    /* ========================= TOAST ========================= */
+    function showToast(message) {
+      const toast = document.createElement("div");
+      toast.className = "chat-toast";
+      toast.innerText = message;
+      document.body.appendChild(toast);
+      setTimeout(() => toast.classList.add("show"), 100);
+      setTimeout(() => { toast.classList.remove("show"); setTimeout(() => toast.remove(), 300); }, 3000);
+    }
+
+    /* ========================= ESCAPE HTML ========================= */
+    function escapeHtml(str) {
+      if (!str) return "";
+      const div = document.createElement("div");
+      div.textContent = str;
+      return div.innerHTML;
+    }
+
+    /* ========================= FORM SUBMIT ========================= */
+    chatForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      sendMessage();
+    });
+
+    /* ========================= RESET CHAT ========================= */
+    resetBtn.addEventListener("click", async () => {
+      messagesArea.innerHTML = "";
+      productsList.innerHTML = "";
+      causesSection.innerHTML = "";
+      causesSection.style.display = "none";
+      chatMemory = null;
+      _qQueue = []; _qTotal = 0; _qDone = 0; _pendingAnswer = null; _pendingAnswers = []; _currentAppliance = "";
+      await fetch("/reset-session", { method: "POST", credentials: "include" });
+      addMessage("assistant", "Hello 👋 I'm your Part Finder AI Assistant. Tell me the appliance issue, model number, brand, or part number.");
+    });
+
+  </script>
+</body>
+</html>
