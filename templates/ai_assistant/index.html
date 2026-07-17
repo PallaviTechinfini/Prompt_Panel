@@ -1109,10 +1109,16 @@ h1, h2, h3, h4 { font-family: var(--font-heading); letter-spacing: -0.02em; }
           vendor.className = "ai-suggestion-vendor";
           vendor.innerText = s.vendor ? "🏬 " + s.vendor : "";
 
+          const reason = document.createElement("div");
+          reason.className = "ai-suggestion-reason";
+          reason.style.marginTop = "4px";
+          reason.innerText = s.short_reason || "";
+
           body.appendChild(badge);
           body.appendChild(name);
           body.appendChild(skuRow);
           body.appendChild(vendor);
+          if (s.short_reason) body.appendChild(reason);
 
           card.appendChild(body);
           bubble.appendChild(card);
