@@ -1109,10 +1109,16 @@ h1, h2, h3, h4 { font-family: var(--font-heading); letter-spacing: -0.02em; }
           vendor.className = "ai-suggestion-vendor";
           vendor.innerText = s.vendor ? "🏬 " + s.vendor : "";
 
+          const reason = document.createElement("div");
+          reason.className = "ai-suggestion-reason";
+          reason.style.marginTop = "4px";
+          reason.innerText = s.short_reason || "";
+
           body.appendChild(badge);
           body.appendChild(name);
           body.appendChild(skuRow);
           body.appendChild(vendor);
+          if (s.short_reason) body.appendChild(reason);
 
           card.appendChild(body);
           bubble.appendChild(card);
@@ -2014,6 +2020,11 @@ h1, h2, h3, h4 { font-family: var(--font-heading); letter-spacing: -0.02em; }
       causesSection.style.display = "none";
       chatMemory = null;
       _qQueue = []; _qTotal = 0; _qDone = 0; _pendingAnswer = null; _pendingAnswers = []; _currentAppliance = "";
+      // Re-enable input in case it was left disabled (e.g. mid question-card
+      // flow or on the "What's next?" post-product screen) before reset.
+      chatInput.disabled = false;
+      chatInput.placeholder = "Search by model or part number, explore parts, or troubleshoot your appliance...";
+      sendBtn.disabled = true; // stays off until user types
       await fetch("/reset-session", { method: "POST", credentials: "include" });
       addMessage("assistant", "Hello 👋 I'm your Part Finder AI Assistant. Tell me the appliance issue, model number, brand, or part number.");
     });
