@@ -275,15 +275,55 @@ likely_parts:
 
 causes:
   - One descriptive entry PER part in likely_parts, in the same most-to-least-likely order.
-  - Each entry must be a single rich, plain-English sentence (or two) that:
-      1. Names the specific part in bold, e.g. "**Door Gasket** — ..."
-      2. Explains, in practical terms, HOW that part failing produces the
-         symptoms described (not just "this part could be faulty").
-      3. Explicitly references which symptom(s) the user reported that make
-         this part a likely (or less likely) culprit.
+  - Each entry must start with the part name in bold, e.g. "**Drive Belt** — ..."
+    followed by a FULL descriptive paragraph (aim for 4–7 sentences, not
+    just one or two) written in the style of a real repair-guide article,
+    covering ALL of the following:
+      1. What the part does / where it's physically located in the appliance.
+      2. HOW that part failing produces the symptoms described (not just
+         "this part could be faulty") — explicitly reference which
+         symptom(s) the user reported that make this part a likely (or
+         less likely) culprit.
+      3. What else should be checked/verified BEFORE concluding this part
+         needs replacing (e.g. related components, tensioners, connections,
+         or other parts that could cause the same symptom and should be
+         ruled out first).
   - Written so a non-technical homeowner can read it and understand why this
     part — specifically — is the suspected cause, not just that "something
     is wrong."
+  - Example shape (for a washer drive belt, do NOT copy verbatim — write
+    fresh content specific to the actual part/appliance/symptoms):
+    "**Drive Belt** — The drive belt connects the drive motor to the
+    transmission or wash basket. If your washer does not spin, the belt may
+    be worn, slipping, or broken. Before replacing it, verify that any belt
+    tensioning device (like an idler pulley) moves freely, that the
+    transmission pulley turns freely in both directions, and that nothing is
+    blocking the agitator or basket. Also check for oil or water leakage
+    onto the belt or pulley area, since that can cause slipping even when
+    the belt itself is fine."
+
+how_to_fix:
+  - One entry PER part in likely_parts, SAME ORDER, SAME LENGTH as "causes"
+    and "likely_parts" — index i of how_to_fix must correspond to index i
+    of likely_parts/causes.
+  - Each entry is an ARRAY of 3–6 short, plain-English, numbered-style
+    inspection/repair steps a homeowner with basic tools can follow —
+    mirroring a real repair-guide "How to tell if the {{part}} needs
+    replacing:" checklist. Example shape for a washer drive belt:
+      [
+        "Before beginning, unplug your washing machine and then remove the cabinet/access panel.",
+        "Find and remove the drive belt. To remove it, disconnect the clamps holding it in place — it will be connected to the drive motor.",
+        "Looking for any signs of fraying, burning, wear, or damage, visually inspect your drive belt.",
+        "If you find any of the symptoms above, you need a [replacement drive belt](https://www.partselect.com/{{Appliance}}-{{Part-Type}}.htm)."
+      ]
+  - Step 1 should almost always be a safety step (unplug / disconnect power / turn off water supply) when relevant to the part.
+  - Middle steps: where to find the part, how to access it (what needs to come off first, if anything), and what specifically to look/listen/test for to confirm it's actually the fault.
+  - LAST step should point at getting a replacement if the inspection confirms the part is bad, and MUST end with a markdown link in the
+    exact form "[replacement {{part name}}](https://www.partselect.com/{{Appliance}}-{{Part-Type}}.htm)" — this is a general category
+    page link, NOT a specific product recommendation (do not recommend a specific product/SKU here, that happens separately). Build the URL by
+    title-casing the appliance (e.g. "Washer") and the part type as a hyphenated category name (e.g. "Belts", "Door-Gaskets", "Drain-Pumps").
+  - Keep each step to ONE short sentence. No markdown bold inside steps (the link in the last step is the only markdown allowed).
+  - If you cannot give a meaningfully specific inspection process for a part, still return your best general 3–4 step version rather than an empty array.
 
 RULES:
 - NEVER repeat a question that is already in questions_asked.
@@ -301,8 +341,12 @@ OUTPUT (JSON only, no markdown):
   ],
   "likely_parts": ["most likely part", "next likely part"],
   "causes": [
-    "**Most Likely Part** — descriptive explanation referencing the reported symptom(s).",
-    "**Next Likely Part** — descriptive explanation referencing the reported symptom(s)."
+    "**Most Likely Part** — full multi-sentence explanation: what the part does/where it sits, how it failing produces the reported symptom(s), and what else to verify before concluding it needs replacing.",
+    "**Next Likely Part** — same full explanation format."
+  ],
+  "how_to_fix": [
+    ["step 1 for most likely part", "step 2", "step 3", "step 4"],
+    ["step 1 for next likely part", "step 2", "step 3"]
   ],
   "entities": {{"appliance": null, "brand": null, "model_number": null, "part_type": null}}
 }}"""
@@ -316,6 +360,7 @@ OUTPUT (JSON only, no markdown):
             "questions": [],
             "likely_parts": [],
             "causes": [],
+            "how_to_fix": [],
             "entities": {},
         }
 
@@ -451,11 +496,16 @@ Available products:
 
 Pick the TOP 3 most relevant products for this customer.
 
-For "short_reason", write 1–2 plain-English sentences that give the
-customer a clear, concrete point of reference: briefly say what the part
-does / where it sits in the appliance, and why THIS product is a good fit.
-{"Tie the explanation back to the reported symptom(s) above — e.g. explain how this specific part addresses what the customer is experiencing, not just that it matches the model." if symptom_context else "Focus on fit for the requested part type and model."}
-Avoid generic filler like "this is the best match" with no detail.
+For "short_reason", write a FULL descriptive paragraph (aim for 4–7
+sentences, not just one or two), in the style of a real repair-guide
+article, covering:
+  1. What the part does / where it sits in the appliance.
+  2. Why THIS product is a good fit{" — tie it back to the reported symptom(s) above, explaining how this specific part addresses what the customer is experiencing" if symptom_context else " for the requested part type and model"}.
+  3. What else is worth checking/verifying before replacing it (related
+     components, connections, or other likely causes of the same symptom).
+Avoid generic filler like "this is the best match" with no detail — give
+the customer the kind of clear, concrete explanation they'd find in a real
+troubleshooting guide.
 
 Return ONLY valid JSON array, no markdown:
 [
@@ -463,7 +513,7 @@ Return ONLY valid JSON array, no markdown:
     "index": 0,
     "name": "Short display name",
     "part_number": "SKU here",
-    "short_reason": "1-2 sentence description of what the part does and why it fits this case",
+    "short_reason": "Full multi-sentence description: what the part does, why it fits this case, and what else to verify before replacing it",
     "source": "catalog"
   }}
 ]"""
@@ -559,10 +609,17 @@ If ANY checkbox fails → DO NOT include that part.
 ════════════════════════════════════════
 DESCRIPTION REQUIREMENTS for "short_reason":
 ════════════════════════════════════════
-Write 1–2 plain-English sentences, not just a citation. Include:
+Write a FULL descriptive paragraph (aim for 4–7 sentences, not just one or
+two), in the style of a real repair-guide article. Include:
   1. What the part does / where it's located in the appliance.
   2. Why it's relevant here{" — specifically how it relates to the reported symptom(s) above" if symptom_context else ""}.
-  3. A brief mention of the retailer page that confirms it fits model {model_num}.
+  3. What else is worth checking/verifying before concluding this part
+     needs replacing (related components, connections, or other likely
+     causes of the same symptom).
+  4. A brief mention of the retailer page that confirms it fits model {model_num}.
+End the paragraph with a markdown link in the exact form
+"[replacement {part_type}]({{search_url}})" (using the same URL you put in
+"search_url" below) so the customer has a direct, clickable way to act on it.
 Give the customer a clear, concrete point of reference — avoid vague filler
 like "this part is compatible" with no explanation of what it actually does.
 
@@ -575,7 +632,7 @@ OUTPUT FORMAT — return ONLY this JSON array:
     "part_number": "<exact part number, character-for-character from retailer page>",
     "vendor": "<retailer name: PartSelect | RepairClinic | AppliancePartsPros | Encompass | etc.>",
     "model_confirmed": true,                                                                                                                                                                                
-    "short_reason": "<1-2 sentence description: what the part does, why it's relevant here, and the retailer page that confirms {model_num} compatibility>",
+    "short_reason": "<full multi-sentence description: what the part does, why it's relevant here, what else to verify before replacing, retailer confirmation, ending with a [replacement {part_type}](url) markdown link>",
     "search_url": "<direct URL of the product page where you found and verified this part>"
   }}
 ]

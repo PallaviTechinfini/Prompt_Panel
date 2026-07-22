@@ -156,6 +156,12 @@ h1, h2, h3, h4 { font-family: var(--font-heading); letter-spacing: -0.02em; }
 .typing-indicator .message-avatar svg { width: 16px; height: 16px; }
 .typing-bubble { padding: 12px 16px; border-radius: var(--radius); background: var(--card); border: 1px solid var(--border); box-shadow: var(--shadow-sm); display: flex; align-items: center; gap: 8px; font-size: 0.8rem; color: var(--fg-muted); }
 .typing-bubble .spinner { width: 16px; height: 16px; border: 2px solid var(--border); border-top-color: var(--primary); border-radius: 50%; animation: spin 0.8s linear infinite; }
+.entity-panel { padding: 10px 16px 0; background: var(--bg-glass); backdrop-filter: blur(20px); border-top: 1px solid var(--border); animation: fadeInUp 0.25s ease; }
+.entity-panel-label { font-family: var(--font-display); font-size: 0.65rem; letter-spacing: 2px; text-transform: uppercase; color: var(--fg-muted); margin-bottom: 6px; }
+.entity-chips { display: flex; flex-wrap: wrap; gap: 6px; padding-bottom: 10px; }
+.entity-chip { display: flex; align-items: center; gap: 5px; padding: 5px 10px; border-radius: 999px; background: var(--primary-bg); border: 1px solid rgba(8,145,178,0.18); font-size: 0.76rem; color: var(--fg); white-space: nowrap; }
+.entity-chip .entity-chip-key { color: var(--primary); font-weight: 600; text-transform: uppercase; font-size: 0.62rem; letter-spacing: 0.5px; }
+.entity-chip .entity-chip-val { color: var(--fg); font-weight: 500; }
 .chat-input-area { padding: 16px; border-top: 1px solid var(--border); background: var(--bg-glass); backdrop-filter: blur(20px); }
 .chat-input-form { display: flex; align-items: center; gap: 12px; }
 .chat-input-form input { flex: 1; padding: 14px 18px; border-radius: var(--radius); border: 1px solid var(--border); background: var(--muted-bg); font-family: var(--font-body); font-size: 0.9rem; color: var(--fg); outline: none; transition: all 0.2s; }
@@ -185,6 +191,119 @@ h1, h2, h3, h4 { font-family: var(--font-heading); letter-spacing: -0.02em; }
 }
 @media (max-width: 1280px) { .products-list, #products-list { grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)) !important; } }
 @media (max-width: 1100px) { .products-list, #products-list { grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)) !important; padding: 12px; gap: 12px !important; } }
+
+/* ---- Products Panel Tabs ---- */
+.products-tabs { display: flex; gap: 4px; padding: 10px 12px 0; background: #ffffff; border-bottom: 1px solid #e2e8f0; position: sticky; top: 0; z-index: 3; }
+.tab-btn { display: flex; align-items: center; gap: 7px; padding: 9px 14px; border: none; background: transparent; border-radius: 8px 8px 0 0; font-family: var(--font-body); font-size: 0.82rem; font-weight: 600; color: #64748b; cursor: pointer; transition: all 0.2s ease; border-bottom: 2px solid transparent; }
+.tab-btn:hover { color: #0f172a; background: #f1f5f9; }
+.tab-btn.active { color: var(--primary); border-bottom-color: var(--primary); background: #f0fdfa; }
+.tab-btn svg { width: 14px; height: 14px; flex-shrink: 0; }
+.tab-count { display: inline-flex; align-items: center; justify-content: center; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 999px; background: #e2e8f0; color: #475569; font-size: 0.68rem; font-weight: 700; }
+.tab-btn.active .tab-count { background: var(--primary); color: #fff; }
+.tab-panel { display: none; flex: 1; overflow: hidden; flex-direction: column; }
+.tab-panel.active { display: flex; }
+
+/* ---- AI Suggested cards inside the right-side panel ---- */
+/* Simple stacked cards: Part Name / Description / Suggested AI Product + copy — nothing else. */
+.ai-simple-card { background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 16px; box-shadow: 0 2px 8px rgba(15,23,42,0.05); display: flex; flex-direction: column; gap: 4px; }
+.ai-simple-field-label { font-size: 0.68rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; color: #0891b2; margin-top: 10px; margin-bottom: 4px; }
+.ai-simple-field-label:first-child { margin-top: 0; }
+.ai-simple-part-name { font-size: 0.98rem; font-weight: 700; color: #0f172a; }
+.ai-simple-desc { font-size: 0.83rem; color: #334155; line-height: 1.6; }
+.ai-simple-desc p { margin: 0 0 10px; }
+.ai-simple-desc p.rich-desc-subhead { margin-bottom: 6px; }
+.ai-simple-desc p:last-child { margin-bottom: 0; }
+.ai-simple-desc .rich-desc-list { margin: 0 0 4px; padding-left: 20px; display: flex; flex-direction: column; gap: 5px; }
+.ai-simple-desc .rich-desc-list li { line-height: 1.55; }
+.ai-simple-desc a { color: #0891b2; font-weight: 600; text-decoration: underline; }
+.ai-simple-suggested-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.ai-simple-part-number { font-size: 0.86rem; font-weight: 600; color: #0f172a; }
+.ai-simple-copy-btn { flex-shrink: 0; display: inline-flex; align-items: center; gap: 5px; padding: 6px 10px; border-radius: 8px; border: 1px solid #ddd6fe; background: #faf5ff; color: #7c3aed; font-size: 0.74rem; font-weight: 600; cursor: pointer; transition: all 0.2s ease; }
+.ai-simple-copy-btn:hover { background: #ede9fe; }
+.ai-simple-copy-btn svg { width: 13px; height: 13px; }
+.ai-simple-vendor { font-size: 0.78rem; color: #475569; font-weight: 600; }
+.no-ai-suggestions { grid-column: 1 / -1; text-align: center; padding: 40px 20px; color: var(--fg-muted); font-size: 0.9rem; }
+
+/* ---- Grouped "cause + matching parts" layout (AI Suggested tab, troubleshooting flow) ---- */
+#ai-products-list.grouped-mode { display: flex !important; flex-direction: column; gap: 16px; }
+.cause-block { border: 1px solid #e2e8f0; border-radius: 12px; overflow: hidden; background: #ffffff; box-shadow: 0 2px 8px rgba(15,23,42,0.05); display: flex; flex-direction: column; }
+.cause-header { background: linear-gradient(135deg, #0891b2, #0e7490); color: #fff; padding: 12px 16px; font-weight: 700; font-size: 0.9rem; display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+.cause-header svg { width: 16px; height: 16px; flex-shrink: 0; }
+.cause-header .cause-header-label { text-transform: uppercase; font-size: 0.68rem; letter-spacing: 0.5px; font-weight: 700; opacity: 0.85; margin-right: 2px; }
+.cause-body { padding: 14px 16px 16px; flex: 1; min-height: 0; }
+.cause-field-label { font-size: 0.68rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; color: #0891b2; margin-bottom: 6px; display: flex; align-items: center; gap: 6px; }
+.cause-description { font-size: 0.83rem; color: #334155; line-height: 1.6; margin-bottom: 12px; white-space: normal; }
+.cause-description strong { color: #0f172a; }
+.cause-description p { margin: 0 0 10px; }
+.cause-description p.rich-desc-subhead { margin-bottom: 6px; }
+.cause-description p:last-child { margin-bottom: 0; }
+.cause-description .rich-desc-list { margin: 0 0 4px; padding-left: 20px; display: flex; flex-direction: column; gap: 5px; }
+.cause-description .rich-desc-list li { line-height: 1.55; }
+.cause-description a { color: #0891b2; font-weight: 600; text-decoration: underline; }
+.howto-steps { margin-bottom: 14px; }
+.howto-steps-title { font-size: 0.8rem; font-weight: 700; color: #0f172a; margin-bottom: 6px; }
+.howto-steps-list { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 5px; }
+.howto-steps-list li { font-size: 0.81rem; color: #334155; line-height: 1.55; }
+.howto-steps-list li strong { color: #0f172a; }
+.howto-steps-list li::marker { color: var(--primary); font-weight: 700; }
+.cause-parts-box { border: 1px solid #ddd6fe; border-radius: 10px; background: #faf5ff; overflow: hidden; }
+.cause-parts-label { background: #7c3aed; color: #fff; font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; padding: 8px 12px; }
+.cause-parts-list { padding: 10px 12px; display: flex; flex-direction: column; gap: 8px; }
+.cause-no-parts { font-size: 0.78rem; color: #94a3b8; font-style: italic; padding: 4px 2px; }
+.cause-part-item { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 8px; background: #ffffff; border: 1px solid #ede9fe; text-decoration: none; color: inherit; transition: all 0.2s ease; }
+.cause-part-item:hover { border-color: #c4b5fd; box-shadow: 0 2px 8px rgba(124,58,237,0.12); }
+.cause-part-thumb { width: 42px; height: 42px; border-radius: 8px; border: 1px solid #e2e8f0; background: #f8fafc; display: flex; align-items: center; justify-content: center; flex-shrink: 0; overflow: hidden; }
+.cause-part-thumb img { width: 100%; height: 100%; object-fit: contain; }
+.cause-part-thumb.placeholder { color: #a78bfa; }
+.cause-part-thumb.placeholder svg { width: 18px; height: 18px; }
+.cause-part-info { flex: 1; min-width: 0; }
+.cause-part-name { font-size: 0.82rem; font-weight: 600; color: #0f172a; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cause-part-sku { font-size: 0.7rem; color: #64748b; }
+.cause-part-reason { font-size: 0.71rem; color: #7c3aed; font-style: italic; margin-top: 2px; line-height: 1.4; }
+.cause-part-price { font-size: 0.8rem; font-weight: 700; color: #0f172a; flex-shrink: 0; }
+.cause-part-copy { flex-shrink: 0; display: inline-flex; align-items: center; gap: 4px; padding: 5px 9px; border-radius: 7px; border: 1px solid #ddd6fe; background: #ffffff; color: #7c3aed; font-size: 0.68rem; font-weight: 600; cursor: pointer; transition: all 0.2s ease; }
+.cause-part-copy:hover { background: #ede9fe; }
+.cause-part-copy svg { width: 11px; height: 11px; }
+
+/* ===== "Start Your Repair Here" card (troubleshooting AI suggestions only) ===== */
+.repair-here-box { border: 1px solid #e2e8f0; border-radius: 10px; overflow: hidden; background: #ffffff; }
+.repair-here-header { background: linear-gradient(135deg, var(--primary), #0e7490); color: #fff; padding: 10px 14px; font-weight: 700; font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.5px; display: flex; align-items: center; gap: 8px; }
+.repair-here-header svg { width: 14px; height: 14px; flex-shrink: 0; }
+.repair-here-body { padding: 14px; }
+.repair-here-viewall { font-size: 0.78rem; font-weight: 600; color: var(--primary); text-decoration: none; cursor: pointer; display: inline-block; margin-bottom: 12px; background: none; border: none; padding: 0; font-family: var(--font-body); }
+.repair-here-viewall:hover { text-decoration: underline; }
+.repair-here-parts-label { font-size: 0.68rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; color: #7c3aed; margin-bottom: 8px; display: flex; align-items: center; gap: 6px; }
+/* Card itself always shows in full; only the suggested-products list
+   scrolls internally once it grows past a few items. */
+.repair-here-parts { display: flex; flex-direction: column; gap: 10px; margin-bottom: 14px; max-height: 420px; overflow-y: auto; padding-right: 4px; }
+.repair-here-parts::-webkit-scrollbar { width: 6px; }
+.repair-here-parts::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 999px; }
+.repair-here-parts::-webkit-scrollbar-track { background: transparent; }
+.repair-part-card { display: flex; gap: 12px; padding: 12px; border: 1px solid #e2e8f0; border-radius: 10px; background: #f8fafc; text-decoration: none; color: inherit; transition: all 0.2s ease; }
+.repair-part-card:hover { border-color: var(--primary); background: #f0f9ff; box-shadow: var(--shadow-sm); }
+.repair-part-thumb { width: 56px; height: 56px; border-radius: 8px; border: 1px solid #e2e8f0; background: #ffffff; display: flex; align-items: center; justify-content: center; flex-shrink: 0; overflow: hidden; }
+.repair-part-thumb img { width: 100%; height: 100%; object-fit: contain; padding: 5px; }
+.repair-part-thumb svg { width: 20px; height: 20px; color: #94a3b8; }
+.repair-part-info { flex: 1; min-width: 0; }
+.repair-part-name-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 3px; }
+.repair-part-name { font-size: 0.86rem; font-weight: 700; color: #0f172a; }
+.repair-part-price { font-size: 0.82rem; font-weight: 700; color: var(--primary); flex-shrink: 0; }
+.repair-part-meta { font-size: 0.72rem; color: #64748b; margin-bottom: 6px; }
+.repair-part-meta .repair-part-vendor { margin-left: 8px; }
+.repair-part-why { font-size: 0.78rem; color: #334155; line-height: 1.5; margin-bottom: 8px; }
+.repair-part-why b { color: #0f172a; }
+.repair-part-cta { display: inline-flex; align-items: center; gap: 6px; font-size: 0.75rem; font-weight: 700; color: var(--primary); }
+.repair-part-cta svg { width: 12px; height: 12px; }
+.repair-part-copy-btn { display: inline-flex; align-items: center; gap: 5px; padding: 5px 10px; border-radius: 6px; border: 1px solid #cbd5e1; background: #ffffff; color: #475569; font-size: 0.72rem; font-weight: 600; cursor: pointer; transition: all 0.2s ease; }
+.repair-part-copy-btn:hover { background: #f1f5f9; border-color: var(--primary); color: var(--primary); }
+.repair-part-copy-btn svg { width: 11px; height: 11px; }
+.repair-here-search { display: flex; gap: 8px; margin-bottom: 10px; }
+.repair-here-search input { flex: 1; min-width: 0; padding: 9px 12px; border: 1px solid #cbd5e1; border-radius: 7px; font-size: 0.78rem; font-family: var(--font-body); color: var(--fg); }
+.repair-here-search input:focus { outline: none; border-color: var(--primary); }
+.repair-here-search button { flex-shrink: 0; padding: 9px 16px; border: none; border-radius: 7px; background: var(--primary); color: #fff; font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; cursor: pointer; transition: background 0.2s ease; }
+.repair-here-search button:hover { background: var(--primary-light); }
+.repair-here-help-link { font-size: 0.73rem; color: var(--primary); text-decoration: none; font-weight: 600; }
+.repair-here-help-link:hover { text-decoration: underline; }
 
 /* ---- Product Cards ---- */
 .product-card { min-height: 320px; padding: 0; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; box-shadow: 0 2px 8px rgba(15,23,42,0.06); transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease; overflow: hidden; }
@@ -746,6 +865,11 @@ h1, h2, h3, h4 { font-family: var(--font-heading); letter-spacing: -0.02em; }
           </div>
         </div>
 
+        <div class="entity-panel" id="entity-panel" style="display:none;">
+          <div class="entity-panel-label">Detected details</div>
+          <div class="entity-chips" id="entity-chips"></div>
+        </div>
+
         <div class="chat-input-area">
           <form class="chat-input-form" id="chat-form">
             <input type="text" id="chat-input" placeholder="Search by model or part number, explore parts, or troubleshoot your appliance..." autocomplete="off" />
@@ -766,7 +890,24 @@ h1, h2, h3, h4 { font-family: var(--font-heading); letter-spacing: -0.02em; }
           <p>Based on your conversation</p>
         </div>
         <div id="causes-section"></div>
-        <div class="products-list" id="products-list"></div>
+        <div class="products-tabs" id="products-tabs">
+          <button class="tab-btn active" type="button" data-tab="catalog" id="tab-btn-catalog">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m7.5 4.27 9 5.15"/><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg>
+            Catalog
+            <span class="tab-count" id="catalog-count">0</span>
+          </button>
+          <button class="tab-btn" type="button" data-tab="ai" id="tab-btn-ai">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8V4H8"/><rect width="16" height="12" x="4" y="8" rx="2"/><path d="M2 14h2"/><path d="M20 14h2"/><path d="M15 13v2"/><path d="M9 13v2"/></svg>
+            AI Suggested
+            <span class="tab-count" id="ai-count">0</span>
+          </button>
+        </div>
+        <div class="tab-panel active" id="tab-panel-catalog">
+          <div class="products-list" id="products-list"></div>
+        </div>
+        <div class="tab-panel" id="tab-panel-ai">
+          <div class="products-list" id="ai-products-list"></div>
+        </div>
       </aside>
     </div>
   </section>
@@ -780,9 +921,61 @@ h1, h2, h3, h4 { font-family: var(--font-heading); letter-spacing: -0.02em; }
     const chatForm        = document.querySelector(".chat-input-form");
     const typingIndicator = document.getElementById("typing-indicator");
     const resetBtn        = document.getElementById("reset-btn");
+    const entityPanel      = document.getElementById("entity-panel");
+    const entityChips      = document.getElementById("entity-chips");
+
+    /* ========================= ENTITY PANEL ========================= */
+    // Renders the currently known entities (part number, model number, part
+    // type, brand, appliance) as small chips just above the chat input.
+    // Hides itself entirely when nothing has been detected yet.
+    function renderEntityPanel(entities) {
+      entities = entities || {};
+      const fields = [
+        { key: "part_number",  label: "Part #" },
+        { key: "model_number", label: "Model #" },
+        { key: "part_type",    label: "Part Type" },
+        { key: "brand",        label: "Brand" },
+        { key: "appliance",    label: "Appliance" },
+      ];
+
+      const chipsHtml = fields.map(f => {
+        let val = entities[f.key];
+        if (Array.isArray(val)) val = val.join(", ");
+        if (!val) return "";
+        const safeVal = String(val).replace(/</g, "&lt;").replace(/>/g, "&gt;");
+        return `<div class="entity-chip"><span class="entity-chip-key">${f.label}</span><span class="entity-chip-val">${safeVal}</span></div>`;
+      }).filter(Boolean).join("");
+
+      if (!chipsHtml) {
+        entityPanel.style.display = "none";
+        entityChips.innerHTML = "";
+        return;
+      }
+
+      entityChips.innerHTML = chipsHtml;
+      entityPanel.style.display = "block";
+    }
     const productsList    = document.getElementById("products-list");
+    const aiProductsList  = document.getElementById("ai-products-list");
     const sendBtn         = document.getElementById("send-btn");
     const causesSection   = document.getElementById("causes-section");
+    const catalogCountEl  = document.getElementById("catalog-count");
+    const aiCountEl       = document.getElementById("ai-count");
+    const tabBtnCatalog   = document.getElementById("tab-btn-catalog");
+    const tabBtnAI        = document.getElementById("tab-btn-ai");
+    const tabPanelCatalog = document.getElementById("tab-panel-catalog");
+    const tabPanelAI      = document.getElementById("tab-panel-ai");
+
+    /* ========================= PRODUCTS PANEL TABS ========================= */
+    function switchProductsTab(tab) {
+      const isCatalog = tab === "catalog";
+      tabBtnCatalog.classList.toggle("active", isCatalog);
+      tabBtnAI.classList.toggle("active", !isCatalog);
+      tabPanelCatalog.classList.toggle("active", isCatalog);
+      tabPanelAI.classList.toggle("active", !isCatalog);
+    }
+    tabBtnCatalog.addEventListener("click", () => switchProductsTab("catalog"));
+    tabBtnAI.addEventListener("click", () => switchProductsTab("ai"));
 
     let isTyping   = false;
     let chatMemory = null;
@@ -958,12 +1151,22 @@ h1, h2, h3, h4 { font-family: var(--font-heading); letter-spacing: -0.02em; }
           renderOrderCards(data.order_data);
         }
 
-        // 2. Causes panel (right side)
-        renderCauses(data.causes || []);
+        // 2. Causes panel (top of right panel) — only show the plain bullet
+        //    list while still diagnosing; once causes_grouped arrives (paired
+        //    with products), the AI Suggested tab below shows the richer
+        //    cause + matching parts view, so skip the duplicate bullet list.
+        const hasCausesGrouped = Array.isArray(data.causes_grouped) && data.causes_grouped.length > 0;
+        if (!hasCausesGrouped) {
+          renderCauses(data.causes || []);
+        } else {
+          causesSection.innerHTML = "";
+          causesSection.style.display = "none";
+        }
 
         // 3. Suggestion buttons
         const entities  = data.entities || {};
         const appliance = entities.appliance || "";
+        renderEntityPanel(entities);
         if (data.suggestions && Array.isArray(data.suggestions)) {
           const isContextSwitch = !!data.context_switch_pending;
           renderUnifiedSuggestionCard(data.suggestions, appliance, isContextSwitch);
@@ -991,19 +1194,28 @@ h1, h2, h3, h4 { font-family: var(--font-heading); letter-spacing: -0.02em; }
           }
         }
 
-        // 4. Algolia products panel (right side) — full catalog results live here ONLY
+        // 4. Algolia products panel (right side, "Catalog" tab) — full catalog results live here ONLY
         renderProducts(data.products || []);
 
-        // 5. ✅ AI suggestions in CHAT panel — pure AI/web-search picks only.
-        //    data.ai_suggestions can also contain re-ranked Algolia "catalog" picks
-        //    (source === "catalog"); those are already shown in the products panel
-        //    on the right, so we exclude them here to avoid duplicating Algolia
-        //    results in the chat panel.
-        const chatOnlyAISuggestions = (data.ai_suggestions || []).filter(
+        // 5. AI suggestions panel (right side, "AI Suggested" tab). When the
+        //    backend was able to tie causes to specific parts (causes_grouped),
+        //    render the grouped "cause + matching parts" view; otherwise fall
+        //    back to the flat card grid of pure AI/web-search picks (source
+        //    === "ai_suggestion" only — "catalog" picks are already shown on
+        //    the Catalog tab, so we exclude them here to avoid duplication).
+        const panelOnlyAISuggestions = (data.ai_suggestions || []).filter(
           s => s.source === "ai_suggestion"
         );
-        if (chatOnlyAISuggestions.length > 0) {
-          renderAISuggestionsInChat(chatOnlyAISuggestions);
+        renderAISuggestedTab(data.causes_grouped || [], panelOnlyAISuggestions);
+
+        // Auto-switch to whichever tab actually has fresh results so the user
+        // isn't left staring at an empty tab; if both have results, keep the
+        // Catalog tab in front by default.
+        const aiTabHasResults = hasCausesGrouped || panelOnlyAISuggestions.length > 0;
+        if (aiTabHasResults && !(data.products || []).length) {
+          switchProductsTab("ai");
+        } else if ((data.products || []).length > 0) {
+          switchProductsTab("catalog");
         }
 
         // 6. Post-product action buttons — show whenever any product data was surfaced
@@ -1181,6 +1393,535 @@ h1, h2, h3, h4 { font-family: var(--font-heading); letter-spacing: -0.02em; }
       messagesArea.scrollTop = messagesArea.scrollHeight;
     }
 
+    /* ========================= AI SUGGESTED TAB — ORCHESTRATOR ========================= */
+    /* Decides whether we have enough info to group AI suggestions under their
+       causes (troubleshooting flow) or should fall back to the flat grid
+       (plain product_search flow, no diagnostic causes involved). */
+    function renderAISuggestedTab(causesGrouped = [], flatAISuggestions = []) {
+      aiProductsList.innerHTML = "";
+      aiProductsList.classList.remove("grouped-mode");
+
+      const groupedPartNumbers = new Set();
+      causesGrouped.forEach(c => {
+        (c.ai_suggestions || []).forEach(s => {
+          if (s.part_number) groupedPartNumbers.add(s.part_number);
+        });
+      });
+      // AI suggestions the backend couldn't tie to a specific cause still
+      // deserve to be shown — just not nested under a cause block.
+      const ungrouped = flatAISuggestions.filter(
+        s => !(s.part_number && groupedPartNumbers.has(s.part_number))
+      );
+
+      const totalCount = causesGrouped.reduce((sum, c) => sum + (c.ai_suggestions || []).length, 0) + ungrouped.length;
+      aiCountEl.innerText = totalCount;
+
+      if (!causesGrouped.length && !flatAISuggestions.length) {
+        aiProductsList.innerHTML = `<div class="no-ai-suggestions">No AI-suggested alternatives yet — keep chatting and they'll show up here.</div>`;
+        return;
+      }
+
+      if (!causesGrouped.length) {
+        // No diagnostic causes for this turn — plain flat grid, as before.
+        renderAISuggestionsPanel(flatAISuggestions);
+        return;
+      }
+
+      aiProductsList.classList.add("grouped-mode");
+      causesGrouped.forEach(cause => aiProductsList.appendChild(buildCauseBlock(cause)));
+
+      if (ungrouped.length) {
+        const wrap = document.createElement("div");
+        wrap.className = "cause-block";
+        const badgeSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8V4H8"/><rect width="16" height="12" x="4" y="8" rx="2"/><path d="M2 14h2"/><path d="M20 14h2"/><path d="M15 13v2"/><path d="M9 13v2"/></svg>`;
+        wrap.innerHTML = `<div class="cause-header">${badgeSvg} Other AI Suggestions</div>`;
+        const body = document.createElement("div");
+        body.className = "cause-body";
+        const list = document.createElement("div");
+        list.className = "cause-parts-list";
+        ungrouped.forEach(s => list.appendChild(buildCausePartItem(s)));
+        body.appendChild(list);
+        wrap.appendChild(body);
+        aiProductsList.appendChild(wrap);
+      }
+
+      wireCausePartCopyButtons();
+    }
+
+    /* Turns markdown-style **bold** into <strong> after escaping everything
+       else, so cause descriptions from the AI can safely bold part names. */
+    function formatCauseText(text) {
+      return escapeHtml(text || "").replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
+    }
+
+    /* Full markdown-lite renderer for description fields: turns
+       **bold**, [link text](https://...) links, and "1. ..." numbered
+       lines into real HTML (paragraphs + <ol> lists), matching the way
+       repair-guide style content ("The drive belt is used to... How to
+       tell if the drive belt needs replacing: 1. ... 2. ... [replacement
+       drive belt](url)") should actually render instead of showing raw
+       markdown syntax. Everything is escaped first, so this is safe for
+       AI-generated text. */
+    function formatInlineRichText(text) {
+      let t = escapeHtml(text || "");
+      t = t.replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
+      t = t.replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, '<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>');
+      return t;
+    }
+
+    function renderRichDescription(raw) {
+      if (!raw) return "";
+      const lines = String(raw).replace(/\r\n/g, "\n").split("\n");
+      let html = "";
+      let paragraphBuf = [];
+      let i = 0;
+
+      const flushParagraph = () => {
+        if (paragraphBuf.length) {
+          html += `<p>${paragraphBuf.join(" ")}</p>`;
+          paragraphBuf = [];
+        }
+      };
+
+      while (i < lines.length) {
+        const line = lines[i].trim();
+        if (!line) { flushParagraph(); i++; continue; }
+
+        // A line ending in ":" that's (eventually, skipping blank lines)
+        // followed by a numbered list (e.g. "How to tell if the X needs
+        // replacing:") reads as a sub-heading, not a paragraph continuation.
+        if (/:$/.test(line)) {
+          let j = i + 1;
+          while (j < lines.length && !lines[j].trim()) j++;
+          if (j < lines.length && /^\d+\.\s+/.test(lines[j].trim())) {
+            flushParagraph();
+            html += `<p class="rich-desc-subhead"><strong>${formatInlineRichText(line)}</strong></p>`;
+            i++;
+            continue;
+          }
+        }
+
+        const numberedMatch = line.match(/^\d+\.\s+(.*)$/);
+        if (numberedMatch) {
+          flushParagraph();
+          const items = [];
+          while (i < lines.length) {
+            const l = lines[i].trim();
+            const m = l.match(/^\d+\.\s+(.*)$/);
+            if (!m) break;
+            items.push(`<li>${formatInlineRichText(m[1])}</li>`);
+            i++;
+          }
+          html += `<ol class="rich-desc-list">${items.join("")}</ol>`;
+          continue;
+        }
+
+        paragraphBuf.push(formatInlineRichText(line));
+        i++;
+      }
+      flushParagraph();
+      return html;
+    }
+
+    /* Renders cause.steps (from troubleshoot_ai's "how_to_fix") as a
+       numbered "How to inspect the X on a Y:" checklist, mirroring the
+       repair-guide article format — sits between the diagnosis paragraph
+       and the "Start Your Repair Here" suggested-parts box. */
+    function buildHowToStepsBlock(cause) {
+      const wrap = document.createElement("div");
+      wrap.className = "howto-steps";
+
+      const title = document.createElement("div");
+      title.className = "howto-steps-title";
+      title.innerText = `How to inspect the ${cause.part_type || "part"}:`;
+      wrap.appendChild(title);
+
+      const list = document.createElement("ol");
+      list.className = "howto-steps-list";
+      cause.steps.forEach(step => {
+        const li = document.createElement("li");
+        li.innerHTML = formatCauseText(step);
+        list.appendChild(li);
+      });
+      wrap.appendChild(list);
+
+      return wrap;
+    }
+
+    /* Builds one "cause card": a header naming the likely faulty part, the
+       plain-English explanation of why it's suspected, and a "Suggested
+       Parts" box listing the AI-picked part(s) that fix it — mirroring a
+       symptom -> cause -> "Start Your Repair Here" layout. */
+    function buildCauseBlock(cause) {
+      const block = document.createElement("div");
+      block.className = "cause-block";
+
+      const header = document.createElement("div");
+      header.className = "cause-header";
+      header.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg> <span class="cause-header-label">Part Name -:</span> ${escapeHtml((cause.part_type || "Possible Cause").toUpperCase())}`;
+
+      const body = document.createElement("div");
+      body.className = "cause-body";
+
+      if (cause.description) {
+        const descLabel = document.createElement("div");
+        descLabel.className = "cause-field-label";
+        descLabel.innerText = "Description -:";
+        body.appendChild(descLabel);
+
+        const desc = document.createElement("div");
+        desc.className = "cause-description";
+        desc.innerHTML = renderRichDescription(cause.description);
+        body.appendChild(desc);
+      }
+
+      if (Array.isArray(cause.steps) && cause.steps.length) {
+        body.appendChild(buildHowToStepsBlock(cause));
+      }
+
+      body.appendChild(buildRepairHereBox(cause));
+
+      block.appendChild(header);
+      block.appendChild(body);
+      return block;
+    }
+
+    /* Renders the "Start Your Repair Here" card for one troubleshooting
+       cause — teal header, a row of the top matched/AI-suggested part
+       thumbnails, and a model/part-number search box. Only ever called
+       from buildCauseBlock, which only runs for troubleshooting's
+       causes_grouped data — regular product_search results keep using the
+       flat ai-suggestion grid instead, so this styling never leaks there. */
+    function buildRepairHereBox(cause) {
+      const fallbackImg = "https://cdn.shopify.com/s/files/1/0700/0293/3937/files/New_Project.png";
+      const partType = cause.part_type || "Part";
+
+      const box = document.createElement("div");
+      box.className = "repair-here-box";
+
+      const header = document.createElement("div");
+      header.className = "repair-here-header";
+      header.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m14.7 6.3 3.76-3.76a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 0 3 3l6.91-6.91a6 6 0 0 0 7.94-7.94L18.7 8.3a1 1 0 0 1-1.4 0l-1.6-1.6a1 1 0 0 1 0-1.4z"/></svg> Start Your Repair Here`;
+      box.appendChild(header);
+
+      const body = document.createElement("div");
+      body.className = "repair-here-body";
+
+      // "View All <part type> Parts" — re-runs the search for this part
+      // type (scoped to the model, if we already know it) via the normal
+      // chat pipeline, same as typing it in yourself.
+      const viewAll = document.createElement("button");
+      viewAll.type = "button";
+      viewAll.className = "repair-here-viewall";
+      viewAll.innerText = `\u203A View All ${partType} Parts`;
+      viewAll.addEventListener("click", () => {
+        const modelNum = (chatMemory && chatMemory.entities && chatMemory.entities.model_number) || "";
+        const query = modelNum
+          ? `Show me all ${partType} parts for model ${modelNum}`
+          : `Show me all ${partType} parts`;
+        sendMessage(query);
+      });
+      body.appendChild(viewAll);
+
+      // Suggested parts — prefer real catalog matches (cause.products, real
+      // photos + PDP links) and fill in with AI web-search picks, deduped,
+      // stacked one card per part (up to 4) so each shows its own name,
+      // reasoning, and a link/CTA to act on it.
+      const catalogItems = (cause.products || []).map(p => ({
+        image: p.image, handle: p.handle || p.objectID, name: p.title || p.sku,
+        sku: p.sku, price: p.price, key: p.objectID || p.sku,
+      }));
+      const aiItems = (cause.ai_suggestions || []).map(s => {
+        const full = s.full_product || {};
+        return {
+          image: full.image, handle: full.handle || full.objectID,
+          linkUrl: s.search_url || "", vendor: s.vendor || "",
+          name: s.name || full.title, sku: s.part_number || full.sku,
+          price: full.price, whyText: s.short_reason || "",
+          key: s.part_number || full.sku || s.name,
+        };
+      });
+      const seen = new Set();
+      const partItems = [];
+      [...catalogItems, ...aiItems].forEach(it => {
+        if (it.key && !seen.has(it.key)) { seen.add(it.key); partItems.push(it); }
+      });
+      // Card itself is never clipped — cap is only on how many items we
+      // hand to the (independently scrollable) parts list.
+      const topParts = partItems.slice(0, 10);
+
+      const partsLabel = document.createElement("div");
+      partsLabel.className = "repair-here-parts-label";
+      const partNumbers = topParts.map(it => it.sku).filter(Boolean).join(", ");
+      partsLabel.innerText = `Suggested AI Products -:${partNumbers ? " " + partNumbers : ""}`;
+      body.appendChild(partsLabel);
+
+      const partsWrap = document.createElement("div");
+      partsWrap.className = "repair-here-parts";
+      if (topParts.length) {
+        topParts.forEach(it => partsWrap.appendChild(buildRepairPartCard(it, partType, fallbackImg)));
+      } else {
+        partsWrap.innerHTML = `<div class="cause-no-parts">No specific AI-suggested part found for this cause yet.</div>`;
+      }
+      body.appendChild(partsWrap);
+
+      // Search box — enter a model or part number, runs it through chat.
+      const searchWrap = document.createElement("div");
+      searchWrap.className = "repair-here-search";
+      const input = document.createElement("input");
+      input.type = "text";
+      input.placeholder = "Enter model or part number";
+      const searchBtn = document.createElement("button");
+      searchBtn.type = "button";
+      searchBtn.innerText = "Search";
+      const doSearch = () => {
+        const val = input.value.trim();
+        if (val) sendMessage(val);
+      };
+      searchBtn.addEventListener("click", doSearch);
+      input.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); doSearch(); } });
+      searchWrap.appendChild(input);
+      searchWrap.appendChild(searchBtn);
+      body.appendChild(searchWrap);
+
+      box.appendChild(body);
+      return box;
+    }
+
+    /* One stacked "suggested part" card: thumbnail, name + price, sku/vendor
+       meta row, the "why this part" reasoning, and a CTA — links to our own
+       PDP for catalog matches, out to the vendor page for pure web-search
+       AI picks, or a copy-part-number button when there's no link at all. */
+    function buildRepairPartCard(it, partType, fallbackImg) {
+      const href = it.handle
+        ? `https://genuinereplacementparts.com/products/${it.handle}`
+        : (it.linkUrl || "");
+
+      const card = document.createElement(href ? "a" : "div");
+      card.className = "repair-part-card";
+      if (href) {
+        card.href = href;
+        card.target = "_blank";
+        card.rel = "noopener";
+      }
+
+      const thumbHtml = it.image
+        ? `<img src="${escapeHtml(it.image)}" onerror="this.onerror=null;this.src='${fallbackImg}';" alt="${escapeHtml(it.name || partType)}">`
+        : `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8V4H8"/><rect width="16" height="12" x="4" y="8" rx="2"/><path d="M2 14h2"/><path d="M20 14h2"/><path d="M15 13v2"/><path d="M9 13v2"/></svg>`;
+
+      const priceVal = Number(it.price);
+      const priceHtml = (priceVal && priceVal !== 99999)
+        ? `<div class="repair-part-price">${new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" }).format(priceVal)}</div>`
+        : "";
+
+      const metaBits = [];
+      metaBits.push(`🔧 ${escapeHtml(it.sku || "Part # unknown")}`);
+      const vendorHtml = it.vendor ? `<span class="repair-part-vendor">🏬 ${escapeHtml(it.vendor)}</span>` : "";
+
+      const whyHtml = it.whyText
+        ? `<div class="repair-part-why">${escapeHtml(it.whyText)}</div>`
+        : "";
+
+      const ctaHtml = href
+        ? `<div class="repair-part-cta">
+             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+             ${it.handle ? "View & Order This Part" : "How to Fix — View Source"}
+           </div>`
+        : (it.sku ? `<button type="button" class="repair-part-copy-btn" data-part="${escapeHtml(it.sku)}">
+             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg> Copy Part #
+           </button>` : "");
+
+      card.innerHTML = `
+        <div class="repair-part-thumb">${thumbHtml}</div>
+        <div class="repair-part-info">
+          <div class="repair-part-name-row">
+            <div class="repair-part-name">${escapeHtml(it.name || partType)}</div>
+            ${priceHtml}
+          </div>
+          <div class="repair-part-meta">${metaBits.join("")}${vendorHtml}</div>
+          ${whyHtml}
+          ${ctaHtml}
+        </div>
+      `;
+
+      if (!href) {
+        card.querySelector(".repair-part-copy-btn")?.addEventListener("click", (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          const btn = e.currentTarget;
+          navigator.clipboard.writeText(btn.dataset.part).then(() => {
+            const original = btn.innerHTML;
+            btn.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg> Copied!`;
+            setTimeout(() => { btn.innerHTML = original; }, 2000);
+          });
+        });
+      }
+
+      return card;
+    }
+
+    /* Builds a single compact suggested-part row (name, part number, price
+       if known, short reason, and a copy button for parts with no catalog
+       link to click through to). */
+    function buildCausePartItem(s) {
+      const full = s.full_product || {};
+      const partNum = s.part_number || full.sku || "";
+      const isStatic = !full.handle && !full.objectID;
+      const fallbackImg = "https://cdn.shopify.com/s/files/1/0700/0293/3937/files/New_Project.png";
+
+      const item = document.createElement(isStatic ? "div" : "a");
+      item.className = "cause-part-item";
+      if (!isStatic) {
+        const slug = full.handle || full.objectID || "";
+        item.href = `https://genuinereplacementparts.com/products/${slug}`;
+        item.target = "_blank";
+      }
+
+      const thumbHtml = (!isStatic && (full.image))
+        ? `<div class="cause-part-thumb"><img src="${escapeHtml(full.image)}" onerror="this.onerror=null;this.src='${fallbackImg}';" alt=""></div>`
+        : `<div class="cause-part-thumb placeholder"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8V4H8"/><rect width="16" height="12" x="4" y="8" rx="2"/><path d="M2 14h2"/><path d="M20 14h2"/><path d="M15 13v2"/><path d="M9 13v2"/></svg></div>`;
+
+      const priceVal = Number(full.price);
+      const priceHtml = (priceVal && priceVal !== 99999)
+        ? `<div class="cause-part-price">${new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" }).format(priceVal)}</div>`
+        : "";
+
+      const copyBtnHtml = (isStatic && partNum)
+        ? `<button type="button" class="cause-part-copy" data-part="${escapeHtml(partNum)}">
+             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg> Copy
+           </button>`
+        : "";
+
+      item.innerHTML = `
+        ${thumbHtml}
+        <div class="cause-part-info">
+          <div class="cause-part-name">${escapeHtml(s.name || full.title || "Part")}</div>
+          <div class="cause-part-sku">🔧 ${escapeHtml(partNum || "Part # unknown")}</div>
+          ${s.short_reason ? `<div class="cause-part-reason">${escapeHtml(s.short_reason)}</div>` : ""}
+        </div>
+        ${priceHtml}
+        ${copyBtnHtml}
+      `;
+      return item;
+    }
+
+    /* Delegated-style (re-run per render) wiring for the "Copy" buttons on
+       cause part rows that have no catalog link to click through to. */
+    function wireCausePartCopyButtons() {
+      aiProductsList.querySelectorAll(".cause-part-copy").forEach(btn => {
+        btn.addEventListener("click", (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          const partNum = btn.dataset.part;
+          navigator.clipboard.writeText(partNum).then(() => {
+            const original = btn.innerHTML;
+            btn.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg> Copied!`;
+            btn.style.background = "#7c3aed";
+            btn.style.color = "#fff";
+            btn.style.borderColor = "#7c3aed";
+            setTimeout(() => {
+              btn.innerHTML = original;
+              btn.style.background = "";
+              btn.style.color = "";
+              btn.style.borderColor = "";
+            }, 2000);
+          });
+        });
+      });
+    }
+
+    /* ========================= AI SUGGESTIONS IN RIGHT PANEL (TAB) ========================= */
+    function renderAISuggestionsPanel(suggestions = []) {
+      aiProductsList.innerHTML = "";
+      // Stack cards one below another instead of the grid layout used by
+      // the plain catalog tab.
+      aiProductsList.classList.add("grouped-mode");
+      aiCountEl.innerText = suggestions.length;
+
+      if (!suggestions.length) {
+        aiProductsList.innerHTML = `<div class="no-ai-suggestions">No AI-suggested alternatives yet — keep chatting and they'll show up here.</div>`;
+        return;
+      }
+
+      suggestions.forEach(s => {
+        const full = s.full_product || {};
+        const partName = s.name || full.title || "Part";
+        const partNum = s.part_number || full.sku || "";
+        const description = s.short_reason || "";
+
+        const card = document.createElement("div");
+        card.className = "ai-simple-card";
+
+        const partNameLabel = document.createElement("div");
+        partNameLabel.className = "ai-simple-field-label";
+        partNameLabel.innerText = "Part Name -:";
+        card.appendChild(partNameLabel);
+
+        const partNameVal = document.createElement("div");
+        partNameVal.className = "ai-simple-part-name";
+        partNameVal.innerText = partName;
+        card.appendChild(partNameVal);
+
+        if (description) {
+          const descLabel = document.createElement("div");
+          descLabel.className = "ai-simple-field-label";
+          descLabel.innerText = "Description -:";
+          card.appendChild(descLabel);
+
+          const descVal = document.createElement("div");
+          descVal.className = "ai-simple-desc";
+          descVal.innerHTML = renderRichDescription(description);
+          card.appendChild(descVal);
+        }
+
+        if (s.vendor) {
+          const vendorVal = document.createElement("div");
+          vendorVal.className = "ai-simple-vendor";
+          vendorVal.innerText = "🏬 " + s.vendor;
+          card.appendChild(vendorVal);
+        }
+
+        const suggLabel = document.createElement("div");
+        suggLabel.className = "ai-simple-field-label";
+        suggLabel.innerText = "Suggested AI Products -:";
+        card.appendChild(suggLabel);
+
+        const suggRow = document.createElement("div");
+        suggRow.className = "ai-simple-suggested-row";
+
+        const numVal = document.createElement("span");
+        numVal.className = "ai-simple-part-number";
+        numVal.innerText = partNum || "Part number unknown";
+        suggRow.appendChild(numVal);
+
+        if (partNum) {
+          const copyBtn = document.createElement("button");
+          copyBtn.type = "button";
+          copyBtn.className = "ai-simple-copy-btn";
+          copyBtn.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg> Copy`;
+          copyBtn.addEventListener("click", () => {
+            navigator.clipboard.writeText(partNum).then(() => {
+              const original = copyBtn.innerHTML;
+              copyBtn.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg> Copied!`;
+              copyBtn.style.background = "#7c3aed";
+              copyBtn.style.color = "#fff";
+              copyBtn.style.borderColor = "#7c3aed";
+              setTimeout(() => {
+                copyBtn.innerHTML = original;
+                copyBtn.style.background = "";
+                copyBtn.style.color = "";
+                copyBtn.style.borderColor = "";
+              }, 2000);
+            });
+          });
+          suggRow.appendChild(copyBtn);
+        }
+
+        card.appendChild(suggRow);
+        aiProductsList.appendChild(card);
+      });
+    }
+
     /* ========================= ORDER CARDS ========================= */
     function renderOrderCards(orders = []) {
       if (!orders.length) return;
@@ -1299,6 +2040,8 @@ h1, h2, h3, h4 { font-family: var(--font-heading); letter-spacing: -0.02em; }
     let _pendingAnswer    = null; // last real answer label (used to gate skip on last Q)
     let _pendingAnswers   = [];   // ALL {question, answer} pairs collected this batch
     let _currentAppliance = "";
+    let _qAwaitingOther    = false; // true while current card is waiting on a free-typed/brand "Other" answer
+    let _qResolveCurrent   = null;  // resolve() closure for the currently-shown card
 
     function _qFlush() {
       if (_qQueue.length === 0) {
@@ -1359,6 +2102,9 @@ h1, h2, h3, h4 { font-family: var(--font-heading); letter-spacing: -0.02em; }
 
       // collapse + advance queue (no API call)
       function _resolve(label, skipped) {
+        _qAwaitingOther  = false;
+        _qResolveCurrent = null;
+        chatInput.classList.remove("input-highlight");
         // Always record the Q&A pair so the backend receives every answer
         _pendingAnswers.push({
           question: block.question || "",
@@ -1376,6 +2122,12 @@ h1, h2, h3, h4 { font-family: var(--font-heading); letter-spacing: -0.02em; }
         setTimeout(_qFlush, 300);
       }
 
+      // Make this card's resolver reachable from outside (chat-input submit,
+      // brand dropdown) so a free-typed/brand "Other" answer can resolve
+      // THIS question and continue on to the rest of the queue, instead of
+      // discarding the remaining queued questions.
+      _qResolveCurrent = _resolve;
+
       // filter out "Skip" from options — we show our own skip button
       const opts = (block.options || []).filter(o => o.toLowerCase() !== "skip");
 
@@ -1385,6 +2137,10 @@ h1, h2, h3, h4 { font-family: var(--font-heading); letter-spacing: -0.02em; }
         btn.innerText = opt;
         btn.onclick = () => {
           if (opt.toLowerCase() === "other" && (block.question || "").toLowerCase().includes("brand")) {
+            btn.classList.add("chosen");
+            optsWrap.querySelectorAll(".qcard-opt").forEach(b => b.disabled = true);
+            skipBtn.disabled = true;
+            _qAwaitingOther = true;
             renderBrandDropdown(optsWrap);
             return;
           }
@@ -1395,8 +2151,11 @@ h1, h2, h3, h4 { font-family: var(--font-heading); letter-spacing: -0.02em; }
             chatInput.classList.add("input-highlight");
             chatInput.focus();
             showToast("Please type your specific requirement below.");
-            // Don't advance — user must type; when they submit, queue is already empty
-            _qQueue = [];
+            // Wait for the user's typed answer in the chat input. This
+            // question's remaining siblings in _qQueue are left untouched —
+            // once the typed answer resolves this card, the queue continues
+            // to the next question instead of being wiped out.
+            _qAwaitingOther = true;
             return;
           }
           if (opt === "Where to find my model number?") {
@@ -1536,7 +2295,16 @@ h1, h2, h3, h4 { font-family: var(--font-heading); letter-spacing: -0.02em; }
           const item = document.createElement("div");
           item.className = "brand-item";
           item.innerText = brand;
-          item.onclick = (e) => { e.stopPropagation(); sendMessage(brand); cleanup(); };
+          item.onclick = (e) => {
+            e.stopPropagation();
+            cleanup();
+            if (_qAwaitingOther && _qResolveCurrent) {
+              const resolveFn = _qResolveCurrent;
+              resolveFn(brand, false);
+            } else {
+              sendMessage(brand);
+            }
+          };
           listContainer.appendChild(item);
         });
       }
@@ -1795,7 +2563,7 @@ h1, h2, h3, h4 { font-family: var(--font-heading); letter-spacing: -0.02em; }
       wrapper.innerHTML = `
         <div class="causes-title">⚠️ Possible Causes</div>
         <ul class="causes-list">
-          ${causes.map(c => `<li>${escapeHtml(c)}</li>`).join("")}
+          ${causes.map(c => `<li>${formatCauseText(c)}</li>`).join("")}
         </ul>
       `;
       causesSection.appendChild(wrapper);
@@ -1829,9 +2597,15 @@ h1, h2, h3, h4 { font-family: var(--font-heading); letter-spacing: -0.02em; }
         row.remove();
         messagesArea.innerHTML = "";
         productsList.innerHTML = "";
+        aiProductsList.innerHTML = "";
+        aiProductsList.classList.remove("grouped-mode");
+        catalogCountEl.innerText = "0";
+        aiCountEl.innerText = "0";
+        switchProductsTab("catalog");
         causesSection.innerHTML = "";
         causesSection.style.display = "none";
         chatMemory = null;
+        renderEntityPanel(null);
         // Re-enable input
         chatInput.disabled = false;
         chatInput.placeholder = "Search by model or part number, explore parts, or troubleshoot your appliance...";
@@ -1863,6 +2637,7 @@ h1, h2, h3, h4 { font-family: var(--font-heading); letter-spacing: -0.02em; }
     function renderProducts(products = []) {
       try {
         productsList.innerHTML = "";
+        catalogCountEl.innerText = Array.isArray(products) ? products.length : 0;
         if (!Array.isArray(products) || products.length === 0) {
           productsList.innerHTML = `<div class="no-products">No compatible products found for your selection.</div>`;
           return;
@@ -2009,6 +2784,17 @@ h1, h2, h3, h4 { font-family: var(--font-heading); letter-spacing: -0.02em; }
     /* ========================= FORM SUBMIT ========================= */
     chatForm.addEventListener("submit", (e) => {
       e.preventDefault();
+
+      if (_qAwaitingOther && _qResolveCurrent) {
+        const text = chatInput.value.trim();
+        if (!text) return;
+        const resolveFn = _qResolveCurrent;
+        chatInput.value = "";
+        sendBtn.disabled = true;
+        resolveFn(text, false);
+        return;
+      }
+
       sendMessage();
     });
 
@@ -2016,10 +2802,17 @@ h1, h2, h3, h4 { font-family: var(--font-heading); letter-spacing: -0.02em; }
     resetBtn.addEventListener("click", async () => {
       messagesArea.innerHTML = "";
       productsList.innerHTML = "";
+      aiProductsList.innerHTML = "";
+      aiProductsList.classList.remove("grouped-mode");
+      catalogCountEl.innerText = "0";
+      aiCountEl.innerText = "0";
+      switchProductsTab("catalog");
       causesSection.innerHTML = "";
       causesSection.style.display = "none";
       chatMemory = null;
+      renderEntityPanel(null);
       _qQueue = []; _qTotal = 0; _qDone = 0; _pendingAnswer = null; _pendingAnswers = []; _currentAppliance = "";
+      _qAwaitingOther = false; _qResolveCurrent = null;
       // Re-enable input in case it was left disabled (e.g. mid question-card
       // flow or on the "What's next?" post-product screen) before reset.
       chatInput.disabled = false;
