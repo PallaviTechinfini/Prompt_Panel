@@ -41,26 +41,20 @@ class Config:
     STOREFRONT_ACCESS_TOKEN = os.getenv("STOREFRONT_ACCESS_TOKEN")
     API_VERSION = os.getenv("API_VERSION")
     
-
     #Database credentials
-
     HOST=os.getenv("HOST")
     DATABASE_USER=os.getenv("DATABASE_USER")
     DATABASE_PASSWORD=os.getenv("DATABASE_PASSWORD")
     DATABASE=os.getenv("DATABASE")
-
-
     MCP_URL = os.getenv("ALGOLIA_MCP")
-
-
-
     ALGOLIA_APP_ID=os.getenv("ALGOLIA_APP_ID")
     ALGOLIA_API_KEY=os.getenv("ALGOLIA_API_KEY")
     ALGOLIA_INDEX_NAME=os.getenv("ALGOLIA_INDEX_NAME")
     ENCOMPASS_URL=os.getenv("ENCOMPASS_URL")
-
     USERNAME = os.getenv("USERNAME")
     PASSWORD = os.getenv("PASSwORD")
+
+    BASE_URL=os.getenv("BASE_URL")
     
 
 
