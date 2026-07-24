@@ -119,7 +119,7 @@ h1, h2, h3, h4 { font-family: var(--font-heading); letter-spacing: -0.02em; }
 .chat-section.active { display: block; animation: fadeIn 0.6s ease; }
 .chat-header-bar {
   display: flex; align-items: center; justify-content: space-between;
-  padding: 12px 24px; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border);
+  padding: 1px 24px; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border);
   background: var(--bg-glass); backdrop-filter: blur(20px);
 }
 .chat-header-bar .label { display: flex; align-items: center; gap: 10px; font-family: var(--font-display); font-size: 0.75rem; letter-spacing: 3px; text-transform: uppercase; color: var(--primary); }
@@ -176,7 +176,7 @@ h1, h2, h3, h4 { font-family: var(--font-heading); letter-spacing: -0.02em; }
 .products-panel { display: none; flex: 1 1 50%; width: auto; flex-direction: column; border-left: 1px solid var(--border); background: #f8fafc; overflow: hidden; animation: slideInRight 0.4s ease; }
 .products-panel.visible { display: flex; }
 @media (max-width: 1023px) { .products-panel { display: none !important; } }
-.products-header { padding: 16px 16px 12px; background: #ffffff; border-bottom: 1px solid #e2e8f0; position: sticky; top: 0; z-index: 4; }
+.products-header { padding: 6px 16px 6px; background: #ffffff; border-bottom: 1px solid #e2e8f0; position: sticky; top: 0; z-index: 4; }
 .products-header h3 { display: flex; align-items: center; gap: 8px; font-size: 0.98rem; font-weight: 600; letter-spacing: -0.01em; color: #0f172a; }
 .products-header h3 svg { width: 20px; height: 20px; color: var(--primary); }
 .products-header p { margin-top: 4px; font-size: 0.78rem; color: #64748b; }
@@ -205,104 +205,100 @@ h1, h2, h3, h4 { font-family: var(--font-heading); letter-spacing: -0.02em; }
 
 /* ---- AI Suggested cards inside the right-side panel ---- */
 /* Simple stacked cards: Part Name / Description / Suggested AI Product + copy — nothing else. */
-.ai-simple-card { background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 16px; box-shadow: 0 2px 8px rgba(15,23,42,0.05); display: flex; flex-direction: column; gap: 4px; }
-.ai-simple-field-label { font-size: 0.68rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; color: #0891b2; margin-top: 10px; margin-bottom: 4px; }
+.ai-simple-card { background: #ffffff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 12px; box-shadow: 0 1px 4px rgba(15,23,42,0.05); display: flex; flex-direction: column; gap: 4px; }
+.ai-simple-field-label { font-size: 0.65rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; color: #0891b2; margin-top: 6px; margin-bottom: 3px; }
 .ai-simple-field-label:first-child { margin-top: 0; }
-.ai-simple-part-name { font-size: 0.98rem; font-weight: 700; color: #0f172a; }
-.ai-simple-desc { font-size: 0.83rem; color: #334155; line-height: 1.6; }
-.ai-simple-desc p { margin: 0 0 10px; }
-.ai-simple-desc p.rich-desc-subhead { margin-bottom: 6px; }
+.ai-simple-part-name { font-size: 0.88rem; font-weight: 700; color: #0f172a; }
+.ai-simple-desc { font-size: 0.78rem; color: #334155; line-height: 1.45; }
+.ai-simple-desc p { margin: 0 0 6px; }
+.ai-simple-desc p.rich-desc-subhead { margin-bottom: 4px; }
 .ai-simple-desc p:last-child { margin-bottom: 0; }
-.ai-simple-desc .rich-desc-list { margin: 0 0 4px; padding-left: 20px; display: flex; flex-direction: column; gap: 5px; }
-.ai-simple-desc .rich-desc-list li { line-height: 1.55; }
+.ai-simple-desc .rich-desc-list { margin: 0 0 4px; padding-left: 18px; display: flex; flex-direction: column; gap: 3px; }
+.ai-simple-desc .rich-desc-list li { line-height: 1.4; }
 .ai-simple-desc a { color: #0891b2; font-weight: 600; text-decoration: underline; }
-.ai-simple-suggested-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
-.ai-simple-part-number { font-size: 0.86rem; font-weight: 600; color: #0f172a; }
-.ai-simple-copy-btn { flex-shrink: 0; display: inline-flex; align-items: center; gap: 5px; padding: 6px 10px; border-radius: 8px; border: 1px solid #ddd6fe; background: #faf5ff; color: #7c3aed; font-size: 0.74rem; font-weight: 600; cursor: pointer; transition: all 0.2s ease; }
+.ai-simple-suggested-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.ai-simple-part-number { font-size: 0.82rem; font-weight: 600; color: #0f172a; }
+.ai-simple-copy-btn { flex-shrink: 0; display: inline-flex; align-items: center; gap: 4px; padding: 4px 8px; border-radius: 6px; border: 1px solid #ddd6fe; background: #faf5ff; color: #7c3aed; font-size: 0.7rem; font-weight: 600; cursor: pointer; transition: all 0.2s ease; }
 .ai-simple-copy-btn:hover { background: #ede9fe; }
-.ai-simple-copy-btn svg { width: 13px; height: 13px; }
-.ai-simple-vendor { font-size: 0.78rem; color: #475569; font-weight: 600; }
-.no-ai-suggestions { grid-column: 1 / -1; text-align: center; padding: 40px 20px; color: var(--fg-muted); font-size: 0.9rem; }
+.ai-simple-copy-btn svg { width: 12px; height: 12px; }
+.ai-simple-vendor { font-size: 0.74rem; color: #475569; font-weight: 600; }
+.no-ai-suggestions { grid-column: 1 / -1; text-align: center; padding: 30px 16px; color: var(--fg-muted); font-size: 0.85rem; }
 
 /* ---- Grouped "cause + matching parts" layout (AI Suggested tab, troubleshooting flow) ---- */
-#ai-products-list.grouped-mode { display: flex !important; flex-direction: column; gap: 16px; }
-.cause-block { border: 1px solid #e2e8f0; border-radius: 12px; overflow: hidden; background: #ffffff; box-shadow: 0 2px 8px rgba(15,23,42,0.05); display: flex; flex-direction: column; }
-.cause-header { background: linear-gradient(135deg, #0891b2, #0e7490); color: #fff; padding: 12px 16px; font-weight: 700; font-size: 0.9rem; display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
-.cause-header svg { width: 16px; height: 16px; flex-shrink: 0; }
-.cause-header .cause-header-label { text-transform: uppercase; font-size: 0.68rem; letter-spacing: 0.5px; font-weight: 700; opacity: 0.85; margin-right: 2px; }
-.cause-body { padding: 14px 16px 16px; flex: 1; min-height: 0; }
-.cause-field-label { font-size: 0.68rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; color: #0891b2; margin-bottom: 6px; display: flex; align-items: center; gap: 6px; }
-.cause-description { font-size: 0.83rem; color: #334155; line-height: 1.6; margin-bottom: 12px; white-space: normal; }
+#ai-products-list.grouped-mode { display: flex !important; flex-direction: column; gap: 12px; padding: 12px; overflow-y: auto; height: 100%; }
+.cause-block { border: 1px solid #e2e8f0; border-radius: 10px; overflow: hidden; background: #ffffff; box-shadow: 0 1px 4px rgba(15,23,42,0.05); display: flex; flex-direction: column; flex-shrink: 0; }
+.cause-header { background: linear-gradient(135deg, #0891b2, #0e7490); color: #fff; padding: 8px 12px; font-weight: 700; font-size: 0.82rem; display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+.cause-header svg { width: 14px; height: 14px; flex-shrink: 0; }
+.cause-header .cause-header-label { text-transform: uppercase; font-size: 0.64rem; letter-spacing: 0.5px; font-weight: 700; opacity: 0.9; margin-right: 2px; }
+.cause-body { padding: 10px 12px 12px; flex: 1; min-height: 0; }
+.cause-field-label { font-size: 0.65rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; color: #0891b2; margin-bottom: 4px; display: flex; align-items: center; gap: 4px; }
+.cause-description { font-size: 0.78rem; color: #334155; line-height: 1.45; margin-bottom: 8px; white-space: normal; }
 .cause-description strong { color: #0f172a; }
-.cause-description p { margin: 0 0 10px; }
-.cause-description p.rich-desc-subhead { margin-bottom: 6px; }
+.cause-description p { margin: 0 0 6px; }
+.cause-description p.rich-desc-subhead { margin-bottom: 4px; }
 .cause-description p:last-child { margin-bottom: 0; }
-.cause-description .rich-desc-list { margin: 0 0 4px; padding-left: 20px; display: flex; flex-direction: column; gap: 5px; }
-.cause-description .rich-desc-list li { line-height: 1.55; }
+.cause-description .rich-desc-list { margin: 0 0 4px; padding-left: 18px; display: flex; flex-direction: column; gap: 3px; }
+.cause-description .rich-desc-list li { line-height: 1.4; }
 .cause-description a { color: #0891b2; font-weight: 600; text-decoration: underline; }
-.howto-steps { margin-bottom: 14px; }
-.howto-steps-title { font-size: 0.8rem; font-weight: 700; color: #0f172a; margin-bottom: 6px; }
-.howto-steps-list { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 5px; }
-.howto-steps-list li { font-size: 0.81rem; color: #334155; line-height: 1.55; }
+.howto-steps { margin-bottom: 8px; }
+.howto-steps-title { font-size: 0.75rem; font-weight: 700; color: #0f172a; margin-bottom: 4px; }
+.howto-steps-list { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 3px; }
+.howto-steps-list li { font-size: 0.76rem; color: #374151; line-height: 1.4; }
 .howto-steps-list li strong { color: #0f172a; }
 .howto-steps-list li::marker { color: var(--primary); font-weight: 700; }
-.cause-parts-box { border: 1px solid #ddd6fe; border-radius: 10px; background: #faf5ff; overflow: hidden; }
-.cause-parts-label { background: #7c3aed; color: #fff; font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; padding: 8px 12px; }
-.cause-parts-list { padding: 10px 12px; display: flex; flex-direction: column; gap: 8px; }
-.cause-no-parts { font-size: 0.78rem; color: #94a3b8; font-style: italic; padding: 4px 2px; }
-.cause-part-item { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 8px; background: #ffffff; border: 1px solid #ede9fe; text-decoration: none; color: inherit; transition: all 0.2s ease; }
-.cause-part-item:hover { border-color: #c4b5fd; box-shadow: 0 2px 8px rgba(124,58,237,0.12); }
-.cause-part-thumb { width: 42px; height: 42px; border-radius: 8px; border: 1px solid #e2e8f0; background: #f8fafc; display: flex; align-items: center; justify-content: center; flex-shrink: 0; overflow: hidden; }
+.cause-parts-box { border: 1px solid #ddd6fe; border-radius: 8px; background: #faf5ff; overflow: hidden; }
+.cause-parts-label { background: #7c3aed; color: #fff; font-size: 0.66rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; padding: 6px 10px; }
+.cause-parts-list { padding: 8px 10px; display: flex; flex-direction: column; gap: 6px; }
+.cause-no-parts { font-size: 0.74rem; color: #94a3b8; font-style: italic; padding: 2px; }
+.cause-part-item { display: flex; align-items: center; gap: 8px; padding: 6px 8px; border-radius: 6px; background: #ffffff; border: 1px solid #ede9fe; text-decoration: none; color: inherit; transition: all 0.2s ease; }
+.cause-part-item:hover { border-color: #c4b5fd; box-shadow: 0 2px 6px rgba(124,58,237,0.1); }
+.cause-part-thumb { width: 36px; height: 36px; border-radius: 6px; border: 1px solid #e2e8f0; background: #f8fafc; display: flex; align-items: center; justify-content: center; flex-shrink: 0; overflow: hidden; }
 .cause-part-thumb img { width: 100%; height: 100%; object-fit: contain; }
 .cause-part-thumb.placeholder { color: #a78bfa; }
-.cause-part-thumb.placeholder svg { width: 18px; height: 18px; }
+.cause-part-thumb.placeholder svg { width: 16px; height: 16px; }
 .cause-part-info { flex: 1; min-width: 0; }
-.cause-part-name { font-size: 0.82rem; font-weight: 600; color: #0f172a; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.cause-part-sku { font-size: 0.7rem; color: #64748b; }
-.cause-part-reason { font-size: 0.71rem; color: #7c3aed; font-style: italic; margin-top: 2px; line-height: 1.4; }
-.cause-part-price { font-size: 0.8rem; font-weight: 700; color: #0f172a; flex-shrink: 0; }
-.cause-part-copy { flex-shrink: 0; display: inline-flex; align-items: center; gap: 4px; padding: 5px 9px; border-radius: 7px; border: 1px solid #ddd6fe; background: #ffffff; color: #7c3aed; font-size: 0.68rem; font-weight: 600; cursor: pointer; transition: all 0.2s ease; }
+.cause-part-name { font-size: 0.78rem; font-weight: 600; color: #0f172a; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cause-part-sku { font-size: 0.68rem; color: #64748b; }
+.cause-part-reason { font-size: 0.68rem; color: #7c3aed; font-style: italic; margin-top: 1px; line-height: 1.3; }
+.cause-part-price { font-size: 0.78rem; font-weight: 700; color: #0f172a; flex-shrink: 0; }
+.cause-part-copy { flex-shrink: 0; display: inline-flex; align-items: center; gap: 3px; padding: 4px 7px; border-radius: 6px; border: 1px solid #ddd6fe; background: #ffffff; color: #7c3aed; font-size: 0.65rem; font-weight: 600; cursor: pointer; transition: all 0.2s ease; }
 .cause-part-copy:hover { background: #ede9fe; }
-.cause-part-copy svg { width: 11px; height: 11px; }
+.cause-part-copy svg { width: 10px; height: 10px; }
 
 /* ===== "Start Your Repair Here" card (troubleshooting AI suggestions only) ===== */
-.repair-here-box { border: 1px solid #e2e8f0; border-radius: 10px; overflow: hidden; background: #ffffff; }
-.repair-here-header { background: linear-gradient(135deg, var(--primary), #0e7490); color: #fff; padding: 10px 14px; font-weight: 700; font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.5px; display: flex; align-items: center; gap: 8px; }
-.repair-here-header svg { width: 14px; height: 14px; flex-shrink: 0; }
-.repair-here-body { padding: 14px; }
-.repair-here-viewall { font-size: 0.78rem; font-weight: 600; color: var(--primary); text-decoration: none; cursor: pointer; display: inline-block; margin-bottom: 12px; background: none; border: none; padding: 0; font-family: var(--font-body); }
+.repair-here-box { border: 1px solid #e2e8f0; border-radius: 8px; overflow: hidden; background: #ffffff; }
+.repair-here-header { background: linear-gradient(135deg, var(--primary), #0e7490); color: #fff; padding: 6px 10px; font-weight: 700; font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.5px; display: flex; align-items: center; gap: 6px; }
+.repair-here-header svg { width: 13px; height: 13px; flex-shrink: 0; }
+.repair-here-body { padding: 10px; }
+.repair-here-viewall { font-size: 0.72rem; font-weight: 600; color: var(--primary); text-decoration: none; cursor: pointer; display: inline-block; margin-bottom: 8px; background: none; border: none; padding: 0; font-family: var(--font-body); }
 .repair-here-viewall:hover { text-decoration: underline; }
-.repair-here-parts-label { font-size: 0.68rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; color: #7c3aed; margin-bottom: 8px; display: flex; align-items: center; gap: 6px; }
-/* Card itself always shows in full; only the suggested-products list
-   scrolls internally once it grows past a few items. */
-.repair-here-parts { display: flex; flex-direction: column; gap: 10px; margin-bottom: 14px; max-height: 420px; overflow-y: auto; padding-right: 4px; }
-.repair-here-parts::-webkit-scrollbar { width: 6px; }
-.repair-here-parts::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 999px; }
-.repair-here-parts::-webkit-scrollbar-track { background: transparent; }
-.repair-part-card { display: flex; gap: 12px; padding: 12px; border: 1px solid #e2e8f0; border-radius: 10px; background: #f8fafc; text-decoration: none; color: inherit; transition: all 0.2s ease; }
+.repair-here-parts-label { font-size: 0.65rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; color: #7c3aed; margin-bottom: 6px; display: flex; align-items: center; gap: 4px; }
+/* Full section scrollable: removed nested scrollbar & max-height constraint */
+.repair-here-parts { display: flex; flex-direction: column; gap: 8px; margin-bottom: 10px; max-height: none; overflow: visible; padding-right: 0; }
+.repair-part-card { display: flex; gap: 10px; padding: 8px 10px; border: 1px solid #e2e8f0; border-radius: 8px; background: #f8fafc; text-decoration: none; color: inherit; transition: all 0.2s ease; }
 .repair-part-card:hover { border-color: var(--primary); background: #f0f9ff; box-shadow: var(--shadow-sm); }
-.repair-part-thumb { width: 56px; height: 56px; border-radius: 8px; border: 1px solid #e2e8f0; background: #ffffff; display: flex; align-items: center; justify-content: center; flex-shrink: 0; overflow: hidden; }
-.repair-part-thumb img { width: 100%; height: 100%; object-fit: contain; padding: 5px; }
-.repair-part-thumb svg { width: 20px; height: 20px; color: #94a3b8; }
+.repair-part-thumb { width: 44px; height: 44px; border-radius: 6px; border: 1px solid #e2e8f0; background: #ffffff; display: flex; align-items: center; justify-content: center; flex-shrink: 0; overflow: hidden; }
+.repair-part-thumb img { width: 100%; height: 100%; object-fit: contain; padding: 3px; }
+.repair-part-thumb svg { width: 18px; height: 18px; color: #94a3b8; }
 .repair-part-info { flex: 1; min-width: 0; }
-.repair-part-name-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 3px; }
-.repair-part-name { font-size: 0.86rem; font-weight: 700; color: #0f172a; }
-.repair-part-price { font-size: 0.82rem; font-weight: 700; color: var(--primary); flex-shrink: 0; }
-.repair-part-meta { font-size: 0.72rem; color: #64748b; margin-bottom: 6px; }
-.repair-part-meta .repair-part-vendor { margin-left: 8px; }
-.repair-part-why { font-size: 0.78rem; color: #334155; line-height: 1.5; margin-bottom: 8px; }
+.repair-part-name-row { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 2px; }
+.repair-part-name { font-size: 0.8rem; font-weight: 700; color: #0f172a; }
+.repair-part-price { font-size: 0.78rem; font-weight: 700; color: var(--primary); flex-shrink: 0; }
+.repair-part-meta { font-size: 0.7rem; color: #64748b; margin-bottom: 4px; }
+.repair-part-meta .repair-part-vendor { margin-left: 6px; }
+.repair-part-why { font-size: 0.73rem; color: #334155; line-height: 1.4; margin-bottom: 6px; }
 .repair-part-why b { color: #0f172a; }
-.repair-part-cta { display: inline-flex; align-items: center; gap: 6px; font-size: 0.75rem; font-weight: 700; color: var(--primary); }
-.repair-part-cta svg { width: 12px; height: 12px; }
-.repair-part-copy-btn { display: inline-flex; align-items: center; gap: 5px; padding: 5px 10px; border-radius: 6px; border: 1px solid #cbd5e1; background: #ffffff; color: #475569; font-size: 0.72rem; font-weight: 600; cursor: pointer; transition: all 0.2s ease; }
+.repair-part-cta { display: inline-flex; align-items: center; gap: 4px; font-size: 0.72rem; font-weight: 700; color: var(--primary); }
+.repair-part-cta svg { width: 11px; height: 11px; }
+.repair-part-copy-btn { display: inline-flex; align-items: center; gap: 4px; padding: 4px 8px; border-radius: 5px; border: 1px solid #cbd5e1; background: #ffffff; color: #475569; font-size: 0.68rem; font-weight: 600; cursor: pointer; transition: all 0.2s ease; }
 .repair-part-copy-btn:hover { background: #f1f5f9; border-color: var(--primary); color: var(--primary); }
-.repair-part-copy-btn svg { width: 11px; height: 11px; }
-.repair-here-search { display: flex; gap: 8px; margin-bottom: 10px; }
-.repair-here-search input { flex: 1; min-width: 0; padding: 9px 12px; border: 1px solid #cbd5e1; border-radius: 7px; font-size: 0.78rem; font-family: var(--font-body); color: var(--fg); }
+.repair-part-copy-btn svg { width: 10px; height: 10px; }
+.repair-here-search { display: flex; gap: 6px; margin-bottom: 6px; }
+.repair-here-search input { flex: 1; min-width: 0; padding: 6px 10px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 0.74rem; font-family: var(--font-body); color: var(--fg); }
 .repair-here-search input:focus { outline: none; border-color: var(--primary); }
-.repair-here-search button { flex-shrink: 0; padding: 9px 16px; border: none; border-radius: 7px; background: var(--primary); color: #fff; font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; cursor: pointer; transition: background 0.2s ease; }
+.repair-here-search button { flex-shrink: 0; padding: 6px 12px; border: none; border-radius: 6px; background: var(--primary); color: #fff; font-size: 0.68rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; cursor: pointer; transition: background 0.2s ease; }
 .repair-here-search button:hover { background: var(--primary-light); }
-.repair-here-help-link { font-size: 0.73rem; color: var(--primary); text-decoration: none; font-weight: 600; }
+.repair-here-help-link { font-size: 0.7rem; color: var(--primary); text-decoration: none; font-weight: 600; }
 .repair-here-help-link:hover { text-decoration: underline; }
 
 /* ---- Product Cards ---- */
@@ -339,14 +335,14 @@ h1, h2, h3, h4 { font-family: var(--font-heading); letter-spacing: -0.02em; }
 @keyframes shimmer { 0% { background-position: 100% 50%; } 100% { background-position: 0% 50%; } }
 
 /* ---- Causes ---- */
-#causes-section { padding: 12px 16px 0; background: #f8fafc; }
-.causes-wrapper { position: relative; background: #fffbeb; border: 1px solid #fde68a; border-left: 4px solid #f59e0b; border-radius: 12px; padding: 14px 16px; box-shadow: 0 2px 8px rgba(15,23,42,0.06); animation: causesSlideIn 0.24s ease; transition: transform 0.2s ease, box-shadow 0.2s ease; overflow: hidden; }
-.causes-wrapper::before { content: ""; position: absolute; left: 12px; top: 12px; width: 22px; height: 22px; border-radius: 999px; background: rgba(245,158,11,0.16); border: 1px solid rgba(217,119,6,0.26); }
-.causes-wrapper:hover { transform: translateY(-2px); border-color: #fcd34d; box-shadow: 0 10px 20px rgba(15,23,42,0.1); }
-.causes-title { position: relative; z-index: 1; font-size: 0.9rem; font-weight: 700; color: #92400e; margin-bottom: 10px; display: flex; align-items: center; gap: 8px; line-height: 1.35; }
-.causes-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
-.causes-list li { position: relative; padding-left: 14px; font-size: 0.8rem; color: #374151; line-height: 1.55; }
-.causes-list li::before { content: ""; position: absolute; left: 0; top: 0.62em; width: 6px; height: 6px; border-radius: 999px; background: #d97706; box-shadow: 0 0 0 3px rgba(245,158,11,0.16); }
+#causes-section { padding: 8px 12px 0; background: #f8fafc; }
+.causes-wrapper { position: relative; background: #fffbeb; border: 1px solid #fde68a; border-left: 4px solid #f59e0b; border-radius: 8px; padding: 10px 12px; box-shadow: 0 1px 4px rgba(15,23,42,0.05); animation: causesSlideIn 0.24s ease; transition: transform 0.2s ease, box-shadow 0.2s ease; overflow: hidden; }
+.causes-wrapper::before { content: ""; position: absolute; left: 10px; top: 10px; width: 18px; height: 18px; border-radius: 999px; background: rgba(245,158,11,0.16); border: 1px solid rgba(217,119,6,0.26); }
+.causes-wrapper:hover { transform: translateY(-2px); border-color: #fcd34d; box-shadow: 0 6px 14px rgba(15,23,42,0.08); }
+.causes-title { position: relative; z-index: 1; font-size: 0.82rem; font-weight: 700; color: #92400e; margin-bottom: 6px; display: flex; align-items: center; gap: 6px; line-height: 1.35; }
+.causes-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.causes-list li { position: relative; padding-left: 12px; font-size: 0.76rem; color: #374151; line-height: 1.45; }
+.causes-list li::before { content: ""; position: absolute; left: 0; top: 0.55em; width: 5px; height: 5px; border-radius: 999px; background: #d97706; box-shadow: 0 0 0 2px rgba(245,158,11,0.16); }
 @keyframes causesSlideIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
 
 /* ---- Suggestions (legacy, kept for context-switch fallback) ---- */
@@ -1665,25 +1661,6 @@ h1, h2, h3, h4 { font-family: var(--font-heading); letter-spacing: -0.02em; }
       }
       body.appendChild(partsWrap);
 
-      // Search box — enter a model or part number, runs it through chat.
-      const searchWrap = document.createElement("div");
-      searchWrap.className = "repair-here-search";
-      const input = document.createElement("input");
-      input.type = "text";
-      input.placeholder = "Enter model or part number";
-      const searchBtn = document.createElement("button");
-      searchBtn.type = "button";
-      searchBtn.innerText = "Search";
-      const doSearch = () => {
-        const val = input.value.trim();
-        if (val) sendMessage(val);
-      };
-      searchBtn.addEventListener("click", doSearch);
-      input.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); doSearch(); } });
-      searchWrap.appendChild(input);
-      searchWrap.appendChild(searchBtn);
-      body.appendChild(searchWrap);
-
       box.appendChild(body);
       return box;
     }
@@ -1833,8 +1810,6 @@ h1, h2, h3, h4 { font-family: var(--font-heading); letter-spacing: -0.02em; }
     /* ========================= AI SUGGESTIONS IN RIGHT PANEL (TAB) ========================= */
     function renderAISuggestionsPanel(suggestions = []) {
       aiProductsList.innerHTML = "";
-      // Stack cards one below another instead of the grid layout used by
-      // the plain catalog tab.
       aiProductsList.classList.add("grouped-mode");
       aiCountEl.innerText = suggestions.length;
 
@@ -1846,80 +1821,18 @@ h1, h2, h3, h4 { font-family: var(--font-heading); letter-spacing: -0.02em; }
       suggestions.forEach(s => {
         const full = s.full_product || {};
         const partName = s.name || full.title || "Part";
-        const partNum = s.part_number || full.sku || "";
         const description = s.short_reason || "";
 
-        const card = document.createElement("div");
-        card.className = "ai-simple-card";
+        const cause = {
+          part_type: partName,
+          description: description,
+          ai_suggestions: [s]
+        };
 
-        const partNameLabel = document.createElement("div");
-        partNameLabel.className = "ai-simple-field-label";
-        partNameLabel.innerText = "Part Name -:";
-        card.appendChild(partNameLabel);
-
-        const partNameVal = document.createElement("div");
-        partNameVal.className = "ai-simple-part-name";
-        partNameVal.innerText = partName;
-        card.appendChild(partNameVal);
-
-        if (description) {
-          const descLabel = document.createElement("div");
-          descLabel.className = "ai-simple-field-label";
-          descLabel.innerText = "Description -:";
-          card.appendChild(descLabel);
-
-          const descVal = document.createElement("div");
-          descVal.className = "ai-simple-desc";
-          descVal.innerHTML = renderRichDescription(description);
-          card.appendChild(descVal);
-        }
-
-        if (s.vendor) {
-          const vendorVal = document.createElement("div");
-          vendorVal.className = "ai-simple-vendor";
-          vendorVal.innerText = "🏬 " + s.vendor;
-          card.appendChild(vendorVal);
-        }
-
-        const suggLabel = document.createElement("div");
-        suggLabel.className = "ai-simple-field-label";
-        suggLabel.innerText = "Suggested AI Products -:";
-        card.appendChild(suggLabel);
-
-        const suggRow = document.createElement("div");
-        suggRow.className = "ai-simple-suggested-row";
-
-        const numVal = document.createElement("span");
-        numVal.className = "ai-simple-part-number";
-        numVal.innerText = partNum || "Part number unknown";
-        suggRow.appendChild(numVal);
-
-        if (partNum) {
-          const copyBtn = document.createElement("button");
-          copyBtn.type = "button";
-          copyBtn.className = "ai-simple-copy-btn";
-          copyBtn.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg> Copy`;
-          copyBtn.addEventListener("click", () => {
-            navigator.clipboard.writeText(partNum).then(() => {
-              const original = copyBtn.innerHTML;
-              copyBtn.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg> Copied!`;
-              copyBtn.style.background = "#7c3aed";
-              copyBtn.style.color = "#fff";
-              copyBtn.style.borderColor = "#7c3aed";
-              setTimeout(() => {
-                copyBtn.innerHTML = original;
-                copyBtn.style.background = "";
-                copyBtn.style.color = "";
-                copyBtn.style.borderColor = "";
-              }, 2000);
-            });
-          });
-          suggRow.appendChild(copyBtn);
-        }
-
-        card.appendChild(suggRow);
-        aiProductsList.appendChild(card);
+        aiProductsList.appendChild(buildCauseBlock(cause));
       });
+
+      wireCausePartCopyButtons();
     }
 
     /* ========================= ORDER CARDS ========================= */
@@ -2101,24 +2014,21 @@ h1, h2, h3, h4 { font-family: var(--font-heading); letter-spacing: -0.02em; }
       optsWrap.className = "qcard-options";
 
       // collapse + advance queue (no API call)
-      function _resolve(label, skipped) {
+      function _resolve(label) {
         _qAwaitingOther  = false;
         _qResolveCurrent = null;
         chatInput.classList.remove("input-highlight");
         // Always record the Q&A pair so the backend receives every answer
         _pendingAnswers.push({
           question: block.question || "",
-          answer: skipped ? "skip" : label
+          answer: label
         });
         card.classList.add("answered");
         const pill = document.createElement("div");
-        pill.className = skipped ? "qcard-answer-pill skipped" : "qcard-answer-pill";
-        pill.innerHTML = skipped
-          ? `<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg> Skipped`
-          : `<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg> ${label}`;
+        pill.className = "qcard-answer-pill";
+        pill.innerHTML = `<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg> ${label}`;
         body.appendChild(pill);
         _qDone++;
-        skipBtn.disabled = true;
         setTimeout(_qFlush, 300);
       }
 
@@ -2139,7 +2049,6 @@ h1, h2, h3, h4 { font-family: var(--font-heading); letter-spacing: -0.02em; }
           if (opt.toLowerCase() === "other" && (block.question || "").toLowerCase().includes("brand")) {
             btn.classList.add("chosen");
             optsWrap.querySelectorAll(".qcard-opt").forEach(b => b.disabled = true);
-            skipBtn.disabled = true;
             _qAwaitingOther = true;
             renderBrandDropdown(optsWrap);
             return;
@@ -2147,7 +2056,6 @@ h1, h2, h3, h4 { font-family: var(--font-heading); letter-spacing: -0.02em; }
           if (opt.toLowerCase() === "other") {
             btn.classList.add("chosen");
             optsWrap.querySelectorAll(".qcard-opt").forEach(b => b.disabled = true);
-            skipBtn.disabled = true;
             chatInput.classList.add("input-highlight");
             chatInput.focus();
             showToast("Please type your specific requirement below.");
@@ -2166,7 +2074,7 @@ h1, h2, h3, h4 { font-family: var(--font-heading); letter-spacing: -0.02em; }
           optsWrap.querySelectorAll(".qcard-opt").forEach(b => b.disabled = true);
           // Track last real answer for skip-gate; full list built in _resolve
           _pendingAnswer = opt;
-          _resolve(opt, false);
+          _resolve(opt);
         };
         optsWrap.appendChild(btn);
       });
@@ -2174,34 +2082,8 @@ h1, h2, h3, h4 { font-family: var(--font-heading); letter-spacing: -0.02em; }
       body.appendChild(optsWrap);
       card.appendChild(body);
 
-      // Skip button in footer
-      // Rule: user must answer at least ONE question in the batch.
-      // So if this is the last question (_qQueue is now empty) and no real
-      // answer has been collected yet (_pendingAnswer === null), disable skip.
-      const footer = document.createElement("div");
-      footer.className = "qcard-footer";
-      const skipBtn = document.createElement("button");
-      skipBtn.className = "qcard-skip";
-      const isLastQuestion = _qQueue.length === 0;
-      const hasAnsweredOne = _pendingAnswer !== null;
-      if (isLastQuestion && !hasAnsweredOne) {
-        // Must answer this one — show skip as disabled with a tooltip
-        skipBtn.className = "qcard-skip";
-        skipBtn.disabled = true;
-        skipBtn.title = "Please answer at least one question";
-        skipBtn.innerHTML = `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="5 9 2 12 5 15"/><path d="M2 12h15"/><path d="m15 9 3 3-3 3"/></svg> Skip <span style="font-size:0.68rem;color:#ef4444;font-style:normal;">(answer at least one)</span>`;
-      } else {
-        skipBtn.innerHTML = `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="5 9 2 12 5 15"/><path d="M2 12h15"/><path d="m15 9 3 3-3 3"/></svg> Skip`;
-        skipBtn.onclick = () => {
-          optsWrap.querySelectorAll(".qcard-opt").forEach(b => b.disabled = true);
-          if (_qQueue.length === 0 && _pendingAnswer === null) {
-            _pendingAnswer = "skip";
-          }
-          _resolve("", true);
-        };
-      }
-      footer.appendChild(skipBtn);
-      card.appendChild(footer);
+      // No skip functionality — every question in the batch must be answered
+      // before the queue advances to the next one.
 
       wrap.appendChild(av);
       wrap.appendChild(card);
@@ -2300,7 +2182,7 @@ h1, h2, h3, h4 { font-family: var(--font-heading); letter-spacing: -0.02em; }
             cleanup();
             if (_qAwaitingOther && _qResolveCurrent) {
               const resolveFn = _qResolveCurrent;
-              resolveFn(brand, false);
+              resolveFn(brand);
             } else {
               sendMessage(brand);
             }
@@ -2791,7 +2673,7 @@ h1, h2, h3, h4 { font-family: var(--font-heading); letter-spacing: -0.02em; }
         const resolveFn = _qResolveCurrent;
         chatInput.value = "";
         sendBtn.disabled = true;
-        resolveFn(text, false);
+        resolveFn(text);
         return;
       }
 
