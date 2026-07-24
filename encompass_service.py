@@ -78,21 +78,45 @@ def enrich_with_availability(products: list, limit: int = 8) -> list:
     """
     enriched = list(products)  # preserve order / avoid mutation surprises
 
+
+
+
+
     def _fetch_one(args):
-        i, product = args
-        if i >= limit:
-            product["availability"] = {"status": "not_checked"}
-            return
-        barcode = product.get("barcode")
-        if not barcode:
-            product["availability"] = {"status": "no_barcode"}
-            return
-        availability = get_encompass_availability(barcode)
-        if availability["status"] == "out_of_stock" and product.get("inventory_available"):
-            availability["status"] = "out_of_stock"
-        product["availability"] = availability
+            i, product = args
+            try:
+                if i >= limit:
+                    product["availability"] = {"status": "not_checked"}
+                    return
+                barcode = product.get("barcode")
+                if not barcode:
+                    product["availability"] = {"status": "no_barcode"}
+                    return
+                availability = get_encompass_availability(barcode)
+                logger.info(f"Encompass result for barcode={barcode!r} (sku={product.get('sku')!r}): {availability}")
+                product["availability"] = availability
+            except Exception as exc:
+                logger.error(f"_fetch_one failed for product sku={product.get('sku')!r} barcode={product.get('barcode')!r}: {exc}")
+                product["availability"] = {"status": "error"}
 
     with ThreadPoolExecutor(max_workers=8) as executor:
-        executor.map(_fetch_one, enumerate(enriched))
+        list(executor.map(_fetch_one, enumerate(enriched)))
+
+    # def _fetch_one(args):
+    #     i, product = args
+    #     if i >= limit:
+    #         product["availability"] = {"status": "not_checked"}
+    #         return
+    #     barcode = product.get("barcode")
+    #     if not barcode:
+    #         product["availability"] = {"status": "no_barcode"}
+    #         return
+    #     availability = get_encompass_availability(barcode)
+    #     if availability["status"] == "out_of_stock" and product.get("inventory_available"):
+    #         availability["status"] = "out_of_stock"
+    #     product["availability"] = availability
+
+    # with ThreadPoolExecutor(max_workers=8) as executor:
+    #     executor.map(_fetch_one, enumerate(enriched))
 
     return enriched

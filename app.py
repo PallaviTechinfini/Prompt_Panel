@@ -57,6 +57,7 @@ from entities import (
     detect_context_switch,
     apply_context_switch,
     filter_parts_by_appliance,
+    handle_entity_change_request,
 )
 from ai_services import (
     openai_client,
@@ -469,6 +470,18 @@ def chat():
                 "ai_suggestions": [],
                 "entities": memory["entities"],
             })
+
+    # -----------------------------------------------------------------------
+    # 2c. Check for explicit entity change/reset requests (e.g. "change brand",
+    #     "change model", "change appliance", "start over")
+    # -----------------------------------------------------------------------
+    if not order_in_progress:
+        change_res = handle_entity_change_request(user_message, memory)
+        if change_res:
+            logger.info(f"Explicit entity change request handled: field={change_res.get('field')}")
+            session["memory"] = memory
+            _save_turn(change_res["response"], change_res["intent"], [], [], suggestions=change_res.get("suggestions"))
+            return jsonify(change_res)
 
     # -----------------------------------------------------------------------
     # 3. Detect alphanumeric codes + verify against Algolia
