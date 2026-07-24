@@ -56,12 +56,14 @@ from entities import (
     merge_entities,
     detect_context_switch,
     apply_context_switch,
+    filter_parts_by_appliance,
 )
 from ai_services import (
     openai_client,
     detect_intent_and_entities,
     troubleshoot_ai,
     product_search_ai,
+    generate_ai_product_suggestions,
 )
 from product_search import execute_product_search
 
@@ -186,13 +188,13 @@ def _product_search_key(entities: dict) -> tuple:
     )
 
 
-def run_product_search(entities: dict, *, session_id: str, selected_model: str, memory: dict | None = None):
+def run_product_search(entities: dict, *, session_id: str, selected_model: str, memory: dict | None = None, symptom_context: str = ""):
     """Thin wrapper around execute_product_search that swaps in a clear
     'no results' message when there are zero products AND zero AI suggestions,
     and avoids repeating that exact same message verbatim if the user's next
     message re-triggers the identical failed search."""
     products, response_text, ai_suggestions = execute_product_search(
-        entities, session_id=session_id, selected_model=selected_model
+        entities, session_id=session_id, selected_model=selected_model, symptom_context=symptom_context
     )
     if not products and not ai_suggestions:
         search_key = _product_search_key(entities)
@@ -205,6 +207,91 @@ def run_product_search(entities: dict, *, session_id: str, selected_model: str, 
     elif memory is not None:
         memory.pop("last_no_results_key", None)
     return products, response_text, ai_suggestions
+
+
+# ===========================================================================
+# CAUSES ↔ PRODUCTS GROUPING
+# ===========================================================================
+_CAUSE_TITLE_RE = re.compile(r"^\*\*(.+?)\*\*\s*[—\-:]*\s*(.*)$")
+
+
+def _split_cause_text(cause_text: str) -> tuple[str, str]:
+    """Split a cause string like '**Door Gasket** — explanation...' into
+    (part_title, description). Falls back to using the whole string as the
+    title if it isn't in the expected bold-prefixed format."""
+    m = _CAUSE_TITLE_RE.match((cause_text or "").strip())
+    if m:
+        return m.group(1).strip(), m.group(2).strip()
+    return (cause_text or "").strip(), ""
+
+
+def build_causes_with_products(causes_raw: list, products: list, ai_suggestions: list, how_to_fix: list | None = None) -> list:
+    """Groups each troubleshooting 'cause' (one per likely part) together
+    with the products / AI suggestions that were generated for that same
+    part_type, so the frontend can render a single "cause card" that
+    explains the fault AND lists the parts that fix it — mirroring the
+    'Direct Drive Motor Coupling' -> 'Start Your Repair Here' pattern.
+    Products/suggestions are matched via the 'matched_part_type' tag set
+    in product_search.py; anything that can't be matched to a specific
+    cause is simply omitted here (it still appears in the flat
+    products/ai_suggestions lists on the Catalog tab).
+
+    how_to_fix: optional list of step-arrays from troubleshoot_ai's
+    "how_to_fix" field, same order/length as causes_raw — zipped in by
+    index as cause["steps"] so the frontend can render a numbered
+    "How to inspect the X" checklist alongside the diagnosis."""
+    how_to_fix = how_to_fix or []
+    grouped = []
+    for i, cause_text in enumerate(causes_raw or []):
+        title, description = _split_cause_text(cause_text)
+        title_lower = title.lower()
+
+        matched_products = [
+            p for p in (products or [])
+            if title_lower in [t.lower() for t in (p.get("matched_part_types") or [p.get("matched_part_type", "")])]
+        ]
+        matched_ai = [
+            s for s in (ai_suggestions or [])
+            if (s.get("matched_part_type") or "").lower() == title_lower
+        ]
+        steps = how_to_fix[i] if i < len(how_to_fix) and isinstance(how_to_fix[i], list) else []
+
+        grouped.append({
+            "part_type": title,
+            "description": description or cause_text,
+            "raw_cause": cause_text,
+            "products": matched_products,
+            "ai_suggestions": matched_ai,
+            "steps": steps,
+        })
+    return grouped
+
+
+def generate_causes_ai_suggestions(
+    entities: dict, causes_raw: list, likely_parts: list,
+    *, session_id: str | None, message_id: int | None, selected_model: str,
+    symptom_context: str = "", how_to_fix: list | None = None,
+) -> tuple[list, list]:
+    """Generic (web-search-only) AI suggestions per likely part, used when
+    we have enough to diagnose likely causes but not yet enough (e.g. no
+    model_number) to run a full Algolia catalog search. Keeps the AI
+    Suggested tab populated with generic OEM part leads while the user
+    finishes answering diagnostic questions, instead of sitting empty."""
+    all_ai_suggestions: list = []
+    for pt in likely_parts:
+        pt_entities = {**entities, "part_type": pt}
+        # products=[] → generate_ai_product_suggestions skips the catalog
+        # ranking call (nothing to rank) and only runs the web-search branch.
+        pt_suggestions = generate_ai_product_suggestions(
+            pt_entities, [], session_id=session_id, message_id=message_id,
+            selected_model=selected_model, symptom_context=symptom_context,
+        )
+        for s in pt_suggestions:
+            s["matched_part_type"] = pt
+        all_ai_suggestions.extend(pt_suggestions)
+
+    causes_grouped = build_causes_with_products(causes_raw, [], all_ai_suggestions, how_to_fix)
+    return all_ai_suggestions, causes_grouped
 
 
 # ===========================================================================
@@ -547,8 +634,10 @@ def chat():
             "symptom":   combined_result.get("symptom"),
         }
 
-        # Don't downgrade a known intent to fallback on follow-up messages
-        if new_intent == "fallback" and memory["intent"] in ("product_search", "troubleshooting", "order_inquiry"):
+        # Don't downgrade or switch a troubleshooting intent while user is in active diagnostic flow
+        if memory.get("intent") == "troubleshooting" and memory.get("stage") in ("diagnose", "analyze", "intake") and not extracted.get("part_type"):
+            logger.info(f"Intent kept as 'troubleshooting' during diagnostic flow (AI returned '{new_intent}')")
+        elif new_intent == "fallback" and memory.get("intent") in ("product_search", "troubleshooting", "order_inquiry"):
             logger.info(f"Intent kept as '{memory['intent']}' (AI returned fallback on follow-up)")
         else:
             memory["intent"] = new_intent
@@ -719,25 +808,41 @@ def chat():
 
     # ===== TROUBLESHOOTING =====
     if intent == "troubleshooting":
+        # Record Q&A turn history if a question was previously asked
+        questions_asked = memory.get("questions_asked") or []
+        if questions_asked:
+            last_q = questions_asked[-1]
+            qa_history = memory.setdefault("qa_history", [])
+            qa_history.append({"question": last_q, "answer": user_message})
+
         ai_result = troubleshoot_ai(memory, user_message, sample_models, session_id=session_id, model=selected_model)
         logger.info(f"Troubleshoot AI result: {ai_result}")
 
         memory = merge_entities(memory, ai_result.get("entities") or {})
 
-        likely_parts = ai_result.get("likely_parts") or []
+        raw_likely_parts = ai_result.get("likely_parts") or []
+        appliance = memory.get("entities", {}).get("appliance")
+        likely_parts = filter_parts_by_appliance(appliance, raw_likely_parts)
+
         if likely_parts:
-            existing = set(memory["entities"].get("part_type") or [])
-            existing.update(likely_parts)
-            memory["entities"]["part_type"] = list(existing)
+            memory["entities"]["part_type"] = list(dict.fromkeys(likely_parts))
+        else:
+            memory["entities"]["part_type"] = []
 
         for q in ai_result.get("questions") or []:
             q_text = q.get("question", "")
             if q_text and q_text not in memory["questions_asked"]:
                 memory["questions_asked"].append(q_text)
 
-        if user_message.lower() not in ["", "other"] and memory["diagnostic_round"] == 0:
-            pass
-        elif memory.get("stage") in ("diagnose", "analyze"):
+        # Enforce hard cap of 5 questions asked
+        if len(memory.get("questions_asked", [])) >= 5:
+            logger.info("Maximum 5 questions cap reached. Stopping diagnostic questions.")
+            memory["stage"] = "recommend_part"
+            suggestions_to_return = []
+        else:
+            suggestions_to_return = ai_result.get("questions") or []
+
+        if memory.get("stage") in ("diagnose", "analyze"):
             memory["diagnostic_round"] += 1
 
         if ai_result.get("stage"):
@@ -748,13 +853,22 @@ def chat():
         if isinstance(part_types, str):
             part_types = [part_types]
 
+        causes_raw = ai_result.get("causes") or []
+        how_to_fix = ai_result.get("how_to_fix") or []
+        if len(causes_raw) > len(likely_parts):
+            causes_raw = causes_raw[:len(likely_parts)]
+        if len(how_to_fix) > len(likely_parts):
+            how_to_fix = how_to_fix[:len(likely_parts)]
+
         if model_number and part_types and memory["stage"] in ("recommend_part", "analyze"):
             logger.info("Switching intent → product_search (have model + part_type).")
             memory["intent"] = "product_search"
             memory["stage"] = "show_products"
-            products, response_text, ai_suggestions = run_product_search(memory["entities"], session_id=session_id, selected_model=selected_model, memory=memory)
+            symptom_context = ", ".join(memory.get("symptoms") or [])
+            products, response_text, ai_suggestions = run_product_search(memory["entities"], session_id=session_id, selected_model=selected_model, memory=memory, symptom_context=symptom_context)
             session["memory"] = memory
             _save_turn(response_text, "product_search", products, ai_suggestions, suggestions=[])
+            causes_grouped = build_causes_with_products(causes_raw, products, ai_suggestions, how_to_fix)
             return jsonify({
                 "response": response_text,
                 "intent": "product_search",
@@ -763,20 +877,35 @@ def chat():
                 "products": products,
                 "ai_suggestions": ai_suggestions,
                 "entities": memory["entities"],
+                "causes": causes_raw,
+                "causes_grouped": causes_grouped,
+                "likely_parts": likely_parts,
             })
 
         session["memory"] = memory
         resp_text = ai_result.get("response", "")
-        _save_turn(resp_text, "troubleshooting", [], [], suggestions=ai_result.get("questions") or [])
+        _save_turn(resp_text, "troubleshooting", [], [], suggestions=suggestions_to_return)
+
+        ai_suggestions: list = []
+        causes_grouped: list = []
+        if causes_raw and likely_parts and memory["stage"] in ("recommend_part", "analyze"):
+            symptom_context = ", ".join(memory.get("symptoms") or [])
+            ai_suggestions, causes_grouped = generate_causes_ai_suggestions(
+                memory["entities"], causes_raw, likely_parts,
+                session_id=session_id, message_id=None, selected_model=selected_model,
+                symptom_context=symptom_context, how_to_fix=how_to_fix,
+            )
+
         return jsonify({
             "response": resp_text,
             "intent": "troubleshooting",
             "stage": memory["stage"],
-            "suggestions": ai_result.get("questions") or [],
+            "suggestions": suggestions_to_return,
             "products": [],
-            "ai_suggestions": [],
+            "ai_suggestions": ai_suggestions,
             "entities": memory["entities"],
-            "causes": ai_result.get("causes") or [],
+            "causes": causes_raw,
+            "causes_grouped": causes_grouped,
             "likely_parts": likely_parts,
         })
 
@@ -1396,4 +1525,4 @@ if __name__ == "__main__":
     #   pip install waitress
     #   waitress-serve --port=5000 app:app
     # -------------------------------------------------------------------------
-    app.run(debug=True)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+    app.run(debug=True)
