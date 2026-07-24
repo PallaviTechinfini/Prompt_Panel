@@ -102,7 +102,7 @@ CORS(
         "https://cfdb-150-129-146-122.ngrok-free.app",
     ],
 )
-
+BASE_URL = os.getenv("BASE_URL"," ")
 
 # ---------------------------------------------------------------------------
 # Session middleware
@@ -140,12 +140,12 @@ def setup_session() -> None:
 # ---------------------------------------------------------------------------
 @app.route("/")
 def home():
-    return render_template("ai_assistant/index.html")
+    return render_template("ai_assistant/index.html",BASE_URL=BASE_URL)
 
 
 @app.route("/compatibility-check")
 def compatibility_page():
-    return render_template("ai_assistant/compatibility.html")
+    return render_template("ai_assistant/compatibility.html",BASE_URL=BASE_URL)
 
 
 # ===========================================================================
@@ -1474,7 +1474,7 @@ def reset_session():
 
 @app.route("/analytics")
 def analytics_page():
-    return render_template("ai_assistant/analytics.html")
+    return render_template("ai_assistant/analytics.html",BASE_URL=BASE_URL)
 
 
 @app.route("/api/analytics/overview", methods=["GET"])
