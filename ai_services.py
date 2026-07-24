@@ -11,6 +11,7 @@ from concurrent.futures import ThreadPoolExecutor
 from openai import OpenAI
 from config import Config
 import database as db
+from entities import APPLIANCE_PART_COMPATIBILITY
 
 logger = logging.getLogger(__name__)
 
@@ -195,7 +196,9 @@ def troubleshoot_ai(memory: dict, user_message: str, sample_models: list[str], *
     """
     Diagnostic engine for troubleshooting intent.
     """
-    appliance_known = bool((memory.get("entities") or {}).get("appliance"))
+    entities = memory.get("entities") or {}
+    appliance = entities.get("appliance")
+    appliance_known = bool(appliance)
     model_options_suffix = ["Where to find my model number?", "Other"] if appliance_known else ["Other"]
     sample_model_str = json.dumps(
         sample_models + model_options_suffix
@@ -204,149 +207,98 @@ def troubleshoot_ai(memory: dict, user_message: str, sample_models: list[str], *
     )
 
     already_asked = memory.get("questions_asked", [])
+    qa_history = memory.get("qa_history", [])
     diagnostic_round = memory.get("diagnostic_round", 0)
 
-    prompt = f"""You are a senior appliance diagnostic engineer.
+    num_questions_asked = len(already_asked)
+    model_number_known = bool(entities.get("model_number"))
+    has_asked_model = any("model number" in q.lower() or "model #" in q.lower() for q in already_asked)
 
-SESSION MEMORY (includes every symptom and answer the user has given so far):
+    appliance_key = (appliance or "").strip().lower()
+    valid_parts_set = APPLIANCE_PART_COMPATIBILITY.get(appliance_key)
+    valid_parts_str = json.dumps(sorted(list(valid_parts_set))) if valid_parts_set else "Any standard appliance part"
+
+    # Rule 1: Hard limit of 5 questions total
+    if num_questions_asked >= 5:
+        max_questions_instruction = """
+MAX QUESTION LIMIT REACHED (5 questions have already been asked):
+- ABSOLUTE MANDATE: YOU MUST NOT ASK ANY MORE QUESTIONS! Set "questions": [].
+- Set stage = "recommend_part".
+- Provide the final diagnosis (`likely_parts`, `causes`, `how_to_fix`) using all symptoms gathered so far.
+"""
+    else:
+        max_questions_instruction = f"""
+QUESTION LIMIT: Total questions asked so far: {num_questions_asked} / 5.
+- Keep the total troubleshooting flow to AT MOST 5 questions.
+- If you have enough information to form a solid diagnosis now, set stage = "recommend_part" and return "questions": [].
+"""
+
+    # Rule 2: Fixed Model Number Question Requirement
+    if not model_number_known and not has_asked_model and num_questions_asked >= 1 and num_questions_asked < 5:
+        model_question_instruction = f"""
+REQUIRED MODEL NUMBER QUESTION:
+- Model number is missing. You MUST ask for the appliance model number in THIS turn!
+- Question title: "What is your {appliance or 'appliance'} model number?"
+- Options MUST be EXACTLY: {sample_model_str}
+"""
+    else:
+        model_question_instruction = ""
+
+    prompt = f"""You are a senior appliance diagnostic engineer conducting a step-by-step interactive troubleshooting conversation.
+
+SESSION MEMORY (includes symptoms, Q&A history, entities):
 {json.dumps(memory, indent=2)}
 
 LATEST USER MESSAGE:
 "{user_message}"
 
+{max_questions_instruction}
+{model_question_instruction}
+
+CRITICAL RULES FOR INTERACTIVE CONVERSATION:
+1. ASK EXACTLY ONE QUESTION AT A TIME:
+   - Return a "questions" array containing EXACTLY 1 question object (or [] if stage is "recommend_part", if 5 questions have been asked, or if model+part_type are known).
+   - NEVER return multiple questions at once.
+2. ADAPTIVE CONVERSATION:
+   - Formulate the next question based directly on the user's latest response and previous Q&A history (`qa_history`).
+   - If the user answered a symptom question (e.g. "not draining"), follow up with a targeted diagnostic question specifically about that behavior (e.g., "Do you hear the pump motor running when it should be draining?").
+3. VAGUE INPUT HANDLING & DEFERRED DIAGNOSIS:
+   - If the user's message is vague (e.g., "washer is not working", "refrigerator broken", "not working"), do NOT guess specific parts yet!
+   - In this case, set `likely_parts: []`, `causes: []`, and `how_to_fix: []`, and ask a clarifying question to identify the specific behavior (e.g. "What specific problem are you noticing with your {appliance or 'appliance'}?").
+4. APPLIANCE-STRICT COMPATIBILITY:
+   - Current Appliance: {appliance or 'Unknown'}
+   - Valid Compatible Parts for this Appliance: {valid_parts_str}
+   - ABSOLUTE MANDATE: NEVER suggest a part that does not belong to this appliance!
+     * For a WASHER: only choose from washer parts (e.g. drain pump, belt, motor, lid switch, water inlet valve). NEVER suggest compressor or thermostat!
+     * For a REFRIGERATOR: only choose from refrigerator parts (e.g. compressor, evaporator fan motor, door gasket, defrost heater).
+5. DIAGNOSIS (likely_parts, causes, how_to_fix):
+   - Derive `likely_parts` (e.g. `["drain pump", "drain hose blockage"]`) as soon as specific symptoms are established (e.g. "not draining").
+   - NEVER ask the user "What type of part are you looking for?" — the user does NOT know what part is broken! You are the diagnostic expert. You MUST calculate and supply the suspected part names yourself.
+   - Order `likely_parts` from MOST to LEAST likely (2-3 parts MAX).
+   - `causes`: One descriptive paragraph per part in `likely_parts`, starting with "**Part Name** — ...".
+   - `how_to_fix`: Array of 3-5 plain-English inspection/repair steps per part. The last step must end with a category link in exact form `[replacement {{part name}}](https://www.partselect.com/{{Appliance}}-{{Part-Type}}.htm)`.
+
 STAGE RULES:
-- diagnostic_round = {diagnostic_round}
-- questions_asked so far = {json.dumps(already_asked)}
+- If clear symptoms (e.g. "not draining") AND model_number are both present, set stage = "recommend_part", populate likely_parts/causes/how_to_fix, and return empty questions [].
+- If 5 questions have been asked, set stage = "recommend_part", populate likely_parts/causes/how_to_fix, and return empty questions [].
+- Otherwise, set stage = "diagnose" (or "analyze" if symptoms are clear) and ask the SINGLE best next question.
+- EVERY question options list MUST end with "Other" as the last option.
 
-IF diagnostic_round == 0 (first contact):
-  Ask EXACTLY 3 questions (Q1, Q2, Q3). No more, no less.
-
-IF diagnostic_round >= 1 AND model_number AND part_type are both known:
-  Set stage = "recommend_part". Return empty questions [].
-  The backend will fetch products automatically.
-
-IF diagnostic_round >= 1 but still missing model_number or part_type:
-  Ask only the missing question(s). Max 2 questions.
-
-QUESTION STRUCTURE:
-Q1 — Identification: ask for brand OR model_number.
-  - If asking for model_number, options MUST be: {sample_model_str}
-  - If asking for brand, list 4–5 real appliance brands + "Other".
-
-Q2 — Symptom detail: a specific question about the issue behavior.
-  - 4–5 options describing possible behaviors + "Other".
-
-Q3 — Secondary diagnostic: environment/condition/sound/duration.
-  - 4–5 options + "Other".
-
-════════════════════════════════════════
-DIAGNOSIS — RE-EVALUATE FROM SCRATCH EVERY ROUND
-════════════════════════════════════════
-Look at ALL symptoms gathered so far in SESSION MEMORY (the "symptoms" list
-and every question/answer already exchanged) — not just the latest message.
-Every round, re-derive your best-guess faulty part(s) using the FULL picture,
-and OVERWRITE your previous guess rather than just adding to it:
-
-  - If a newly-learned symptom makes an earlier guess unlikely, DROP that
-    part from likely_parts.
-  - If a newly-learned symptom points to a more specific or different part,
-    REPLACE the earlier, more generic guess with it.
-  - Example: "refrigerator not cooling" alone → compressor, thermostat,
-    evaporator fan motor are all reasonable. If the user then adds "it's
-    leaking water" and "there's frost buildup", those two details point much
-    more specifically at a failed door gasket / defrost heater / clogged
-    defrost drain — the compressor and evaporator fan motor should usually
-    be dropped unless something else still supports them.
-
-Typical symptom → part starting points (refine from here, don't just apply blindly):
-  - not cooling → compressor, thermostat, evaporator fan motor
-  - not draining → drain pump, drain hose blockage
-  - not filling → water inlet valve, pressure switch
-  - not spinning → motor, belt, lid switch, capacitor
-  - leaking → door gasket, drain hose, pump seal, water inlet valve
-  - frost / ice buildup → defrost heater, defrost thermostat, defrost timer, door gasket
-  - not heating → heating element, thermal fuse, igniter
-  - noise → fan motor, bearing, belt, compressor
-
-likely_parts:
-  - Return 2–4 parts MAX, ordered from MOST to LEAST likely given everything known.
-  - This list REPLACES whatever was guessed in earlier rounds — always return your
-    complete current best guess, not just newly-added parts.
-
-causes:
-  - One descriptive entry PER part in likely_parts, in the same most-to-least-likely order.
-  - Each entry must start with the part name in bold, e.g. "**Drive Belt** — ..."
-    followed by a FULL descriptive paragraph (aim for 4–7 sentences, not
-    just one or two) written in the style of a real repair-guide article,
-    covering ALL of the following:
-      1. What the part does / where it's physically located in the appliance.
-      2. HOW that part failing produces the symptoms described (not just
-         "this part could be faulty") — explicitly reference which
-         symptom(s) the user reported that make this part a likely (or
-         less likely) culprit.
-      3. What else should be checked/verified BEFORE concluding this part
-         needs replacing (e.g. related components, tensioners, connections,
-         or other parts that could cause the same symptom and should be
-         ruled out first).
-  - Written so a non-technical homeowner can read it and understand why this
-    part — specifically — is the suspected cause, not just that "something
-    is wrong."
-  - Example shape (for a washer drive belt, do NOT copy verbatim — write
-    fresh content specific to the actual part/appliance/symptoms):
-    "**Drive Belt** — The drive belt connects the drive motor to the
-    transmission or wash basket. If your washer does not spin, the belt may
-    be worn, slipping, or broken. Before replacing it, verify that any belt
-    tensioning device (like an idler pulley) moves freely, that the
-    transmission pulley turns freely in both directions, and that nothing is
-    blocking the agitator or basket. Also check for oil or water leakage
-    onto the belt or pulley area, since that can cause slipping even when
-    the belt itself is fine."
-
-how_to_fix:
-  - One entry PER part in likely_parts, SAME ORDER, SAME LENGTH as "causes"
-    and "likely_parts" — index i of how_to_fix must correspond to index i
-    of likely_parts/causes.
-  - Each entry is an ARRAY of 3–6 short, plain-English, numbered-style
-    inspection/repair steps a homeowner with basic tools can follow —
-    mirroring a real repair-guide "How to tell if the {{part}} needs
-    replacing:" checklist. Example shape for a washer drive belt:
-      [
-        "Before beginning, unplug your washing machine and then remove the cabinet/access panel.",
-        "Find and remove the drive belt. To remove it, disconnect the clamps holding it in place — it will be connected to the drive motor.",
-        "Looking for any signs of fraying, burning, wear, or damage, visually inspect your drive belt.",
-        "If you find any of the symptoms above, you need a [replacement drive belt](https://www.partselect.com/{{Appliance}}-{{Part-Type}}.htm)."
-      ]
-  - Step 1 should almost always be a safety step (unplug / disconnect power / turn off water supply) when relevant to the part.
-  - Middle steps: where to find the part, how to access it (what needs to come off first, if anything), and what specifically to look/listen/test for to confirm it's actually the fault.
-  - LAST step should point at getting a replacement if the inspection confirms the part is bad, and MUST end with a markdown link in the
-    exact form "[replacement {{part name}}](https://www.partselect.com/{{Appliance}}-{{Part-Type}}.htm)" — this is a general category
-    page link, NOT a specific product recommendation (do not recommend a specific product/SKU here, that happens separately). Build the URL by
-    title-casing the appliance (e.g. "Washer") and the part type as a hyphenated category name (e.g. "Belts", "Door-Gaskets", "Drain-Pumps").
-  - Keep each step to ONE short sentence. No markdown bold inside steps (the link in the last step is the only markdown allowed).
-  - If you cannot give a meaningfully specific inspection process for a part, still return your best general 3–4 step version rather than an empty array.
-
-RULES:
-- NEVER repeat a question that is already in questions_asked.
-- NEVER use placeholder model numbers like "ABC123" or "MODEL1".
-- EVERY question MUST include "Other" as the second-to-last option and "Skip" as the VERY LAST option.
-- DO NOT recommend products — that happens after this stage.
-- If fault is clear enough, set stage = "recommend_part" and stop asking.
-
-OUTPUT (JSON only, no markdown):
+OUTPUT FORMAT (JSON only, no markdown):
 {{
   "stage": "diagnose | analyze | recommend_part",
-  "response": "Short empathetic acknowledgment + what you're about to ask",
+  "response": "Short empathetic acknowledgment + introducing the next question",
   "questions": [
-    {{"question": "...", "options": ["...", "...", "...", "...", "Other"]}}
+    {{"question": "Focused diagnostic question", "options": ["Option A", "Option B", "Option C", "Option D", "Other"]}}
   ],
-  "likely_parts": ["most likely part", "next likely part"],
+  "likely_parts": ["most likely part name", "next likely part name"],
   "causes": [
-    "**Most Likely Part** — full multi-sentence explanation: what the part does/where it sits, how it failing produces the reported symptom(s), and what else to verify before concluding it needs replacing.",
-    "**Next Likely Part** — same full explanation format."
+    "**Most Likely Part** — explanation...",
+    "**Next Likely Part** — explanation..."
   ],
   "how_to_fix": [
-    ["step 1 for most likely part", "step 2", "step 3", "step 4"],
-    ["step 1 for next likely part", "step 2", "step 3"]
+    ["step 1", "step 2", "step 3"],
+    ["step 1", "step 2", "step 3"]
   ],
   "entities": {{"appliance": null, "brand": null, "model_number": null, "part_type": null}}
 }}"""
@@ -401,7 +353,7 @@ PRIORITY RULES (check in order):
 
 QUESTION RULES:
 - Ask only for MISSING information. Never re-ask what's already in memory.
-- Each question MUST have 3–5 options + "Other" second-to-last + "Skip" always last.
+- Each question MUST have 3–5 options + "Other" always last. Do NOT include a "Skip" option — every question must be answered.
 - When asking for model_number, use this exact options format: {sample_model_str}
 - NEVER ask about symptoms, issues, or problems.
 - NEVER use placeholder options like "Option 1" or "ABC123".

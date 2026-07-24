@@ -56,6 +56,7 @@ from entities import (
     merge_entities,
     detect_context_switch,
     apply_context_switch,
+    filter_parts_by_appliance,
 )
 from ai_services import (
     openai_client,
@@ -633,8 +634,10 @@ def chat():
             "symptom":   combined_result.get("symptom"),
         }
 
-        # Don't downgrade a known intent to fallback on follow-up messages
-        if new_intent == "fallback" and memory["intent"] in ("product_search", "troubleshooting", "order_inquiry"):
+        # Don't downgrade or switch a troubleshooting intent while user is in active diagnostic flow
+        if memory.get("intent") == "troubleshooting" and memory.get("stage") in ("diagnose", "analyze", "intake") and not extracted.get("part_type"):
+            logger.info(f"Intent kept as 'troubleshooting' during diagnostic flow (AI returned '{new_intent}')")
+        elif new_intent == "fallback" and memory.get("intent") in ("product_search", "troubleshooting", "order_inquiry"):
             logger.info(f"Intent kept as '{memory['intent']}' (AI returned fallback on follow-up)")
         else:
             memory["intent"] = new_intent
@@ -805,29 +808,41 @@ def chat():
 
     # ===== TROUBLESHOOTING =====
     if intent == "troubleshooting":
+        # Record Q&A turn history if a question was previously asked
+        questions_asked = memory.get("questions_asked") or []
+        if questions_asked:
+            last_q = questions_asked[-1]
+            qa_history = memory.setdefault("qa_history", [])
+            qa_history.append({"question": last_q, "answer": user_message})
+
         ai_result = troubleshoot_ai(memory, user_message, sample_models, session_id=session_id, model=selected_model)
         logger.info(f"Troubleshoot AI result: {ai_result}")
 
         memory = merge_entities(memory, ai_result.get("entities") or {})
 
-        likely_parts = ai_result.get("likely_parts") or []
+        raw_likely_parts = ai_result.get("likely_parts") or []
+        appliance = memory.get("entities", {}).get("appliance")
+        likely_parts = filter_parts_by_appliance(appliance, raw_likely_parts)
+
         if likely_parts:
-            # troubleshoot_ai re-derives likely_parts from scratch every round
-            # and explicitly overwrites its previous guess rather than just
-            # adding to it — the part_type entity needs to follow suit, or a
-            # stale part from an earlier, now-ruled-out guess sticks around
-            # forever (e.g. "compressor" never dropping after the user adds
-            # symptoms that point at a door gasket instead).
             memory["entities"]["part_type"] = list(dict.fromkeys(likely_parts))
+        else:
+            memory["entities"]["part_type"] = []
 
         for q in ai_result.get("questions") or []:
             q_text = q.get("question", "")
             if q_text and q_text not in memory["questions_asked"]:
                 memory["questions_asked"].append(q_text)
 
-        if user_message.lower() not in ["", "other"] and memory["diagnostic_round"] == 0:
-            pass
-        elif memory.get("stage") in ("diagnose", "analyze"):
+        # Enforce hard cap of 5 questions asked
+        if len(memory.get("questions_asked", [])) >= 5:
+            logger.info("Maximum 5 questions cap reached. Stopping diagnostic questions.")
+            memory["stage"] = "recommend_part"
+            suggestions_to_return = []
+        else:
+            suggestions_to_return = ai_result.get("questions") or []
+
+        if memory.get("stage") in ("diagnose", "analyze"):
             memory["diagnostic_round"] += 1
 
         if ai_result.get("stage"):
@@ -838,6 +853,13 @@ def chat():
         if isinstance(part_types, str):
             part_types = [part_types]
 
+        causes_raw = ai_result.get("causes") or []
+        how_to_fix = ai_result.get("how_to_fix") or []
+        if len(causes_raw) > len(likely_parts):
+            causes_raw = causes_raw[:len(likely_parts)]
+        if len(how_to_fix) > len(likely_parts):
+            how_to_fix = how_to_fix[:len(likely_parts)]
+
         if model_number and part_types and memory["stage"] in ("recommend_part", "analyze"):
             logger.info("Switching intent → product_search (have model + part_type).")
             memory["intent"] = "product_search"
@@ -846,8 +868,6 @@ def chat():
             products, response_text, ai_suggestions = run_product_search(memory["entities"], session_id=session_id, selected_model=selected_model, memory=memory, symptom_context=symptom_context)
             session["memory"] = memory
             _save_turn(response_text, "product_search", products, ai_suggestions, suggestions=[])
-            causes_raw = ai_result.get("causes") or []
-            how_to_fix = ai_result.get("how_to_fix") or []
             causes_grouped = build_causes_with_products(causes_raw, products, ai_suggestions, how_to_fix)
             return jsonify({
                 "response": response_text,
@@ -864,16 +884,10 @@ def chat():
 
         session["memory"] = memory
         resp_text = ai_result.get("response", "")
-        _save_turn(resp_text, "troubleshooting", [], [], suggestions=ai_result.get("questions") or [])
+        _save_turn(resp_text, "troubleshooting", [], [], suggestions=suggestions_to_return)
 
-        causes_raw = ai_result.get("causes") or []
-        how_to_fix = ai_result.get("how_to_fix") or []
         ai_suggestions: list = []
         causes_grouped: list = []
-        # We have enough to name likely causes but not yet a model_number to
-        # run a full catalog search (the branch above). Still surface generic
-        # web-search-based part leads per cause so the AI Suggested tab isn't
-        # left empty while the user finishes answering diagnostic questions.
         if causes_raw and likely_parts and memory["stage"] in ("recommend_part", "analyze"):
             symptom_context = ", ".join(memory.get("symptoms") or [])
             ai_suggestions, causes_grouped = generate_causes_ai_suggestions(
@@ -886,7 +900,7 @@ def chat():
             "response": resp_text,
             "intent": "troubleshooting",
             "stage": memory["stage"],
-            "suggestions": ai_result.get("questions") or [],
+            "suggestions": suggestions_to_return,
             "products": [],
             "ai_suggestions": ai_suggestions,
             "entities": memory["entities"],

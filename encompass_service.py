@@ -89,7 +89,7 @@ def enrich_with_availability(products: list, limit: int = 8) -> list:
             return
         availability = get_encompass_availability(barcode)
         if availability["status"] == "out_of_stock" and product.get("inventory_available"):
-            availability["status"] = "limited_stock"
+            availability["status"] = "out_of_stock"
         product["availability"] = availability
 
     with ThreadPoolExecutor(max_workers=8) as executor:

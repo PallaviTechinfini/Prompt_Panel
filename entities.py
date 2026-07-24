@@ -38,6 +38,7 @@ DEFAULT_MEMORY: dict = {
                              # order stages: order_ask_name | order_ask_email | order_lookup
     "diagnostic_round": 0,
     "questions_asked": [],   # tracks question text already surfaced to avoid repeats
+    "qa_history": [],        # tracks list of {"question": str, "answer": str} pairs
     "answers": [],
     "entities": {
         "appliance": None,
@@ -248,6 +249,30 @@ def check_part_appliance_compatibility(appliance: str | None, part_types: list[s
             incompatible.append(pt)
 
     return incompatible
+
+
+def filter_parts_by_appliance(appliance: str | None, parts: list[str]) -> list[str]:
+    """Return only parts that are compatible with the appliance."""
+    if not appliance or not parts:
+        return parts or []
+
+    appliance_key = appliance.strip().lower()
+    valid_parts = APPLIANCE_PART_COMPATIBILITY.get(appliance_key)
+    if valid_parts is None:
+        return parts
+
+    compatible = []
+    for pt in parts:
+        pt_lower = pt.strip().lower()
+        is_compatible = any(
+            pt_lower in valid.lower() or valid.lower() in pt_lower
+            for valid in valid_parts
+        )
+        if is_compatible:
+            compatible.append(pt)
+        else:
+            logger.warning(f"Filtered out incompatible part '{pt}' for appliance '{appliance}'")
+    return compatible
 
 
 def detect_context_switch(memory: dict, new_entities: dict, user_message: str) -> dict | None:
