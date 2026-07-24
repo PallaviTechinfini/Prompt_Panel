@@ -33,6 +33,10 @@ from flask import Flask, jsonify, render_template, request, session, Response, s
 from flask_cors import CORS
 from config import Config
 import database as db
+import os
+from dotenv import load_dotenv
+load_dotenv()
+
 
 from algolia import (
     algolia_index,

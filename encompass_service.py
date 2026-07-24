@@ -3,10 +3,13 @@ encompass_service.py — Encompass inventory/availability lookups.
 """
 
 import os
+from dotenv import load_dotenv
 import logging
 import requests
 from concurrent.futures import ThreadPoolExecutor
 from config import Config
+
+load_dotenv()
 
 logger = logging.getLogger(__name__)
 
@@ -36,6 +39,8 @@ def get_encompass_availability(barcode: str) -> dict:
             "data": {"basePN": str(barcode)},
         }
         res = requests.post(ENCOMPASS_URL, json=payload, timeout=5)
+        res_json = res.json()
+        logger.info(f"Encompass raw response for basePN={barcode!r}: {res_json}")
         item = res.json().get("data", {})
 
         returned_pn = str(item.get("basePN", ""))
