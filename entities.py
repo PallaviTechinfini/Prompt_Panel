@@ -205,17 +205,26 @@ def merge_entities(memory: dict, new_data: dict, source: str = "ai") -> dict:
             memory["entities"]["part_type"] = list(existing)
 
         elif key == "appliance":
+            existing_appliance = memory["entities"].get("appliance")
+            if existing_appliance and existing_appliance.lower() != value.lower():
+                logger.info(f"Appliance changed from '{existing_appliance}' to '{value}' — clearing stale model_number, part_number, part_type, and symptoms.")
+                memory["entities"]["model_number"] = None
+                memory["entities"]["part_number"] = None
+                memory["entities"]["part_type"] = []
+                memory["symptoms"] = []
+                memory["diagnostic_round"] = 0
+                memory["questions_asked"] = []
+                memory["answers"] = []
+                memory["stage"] = "intake"
             memory["entities"]["appliance"] = value
 
         elif key == "brand":
-            if source == "ai":
-                # Allow update if brand is not yet set, OR if the new value differs
-                # (user explicitly switched brand — don't silently keep the old one)
-                existing_brand = memory["entities"].get("brand")
-                if not existing_brand or existing_brand.lower() != value.lower():
-                    memory["entities"]["brand"] = value
-            else:
-                memory["entities"]["brand"] = value
+            existing_brand = memory["entities"].get("brand")
+            if existing_brand and existing_brand.lower() != value.lower():
+                logger.info(f"Brand changed from '{existing_brand}' to '{value}' — clearing stale model_number and part_number.")
+                memory["entities"]["model_number"] = None
+                memory["entities"]["part_number"] = None
+            memory["entities"]["brand"] = value
 
         else:
             if source != "verified":
@@ -357,10 +366,12 @@ def detect_context_switch(memory: dict, new_entities: dict, user_message: str) -
             f"or continue where we left off with the {old_ctx}?"
         )
     elif switch_type == "brand_change":
+        old_b = changes['brand'][0]
+        old_b_str = f"from **{old_b.title()}** " if old_b else ""
+        new_b = changes['brand'][1].title()
         message = (
-            f"I noticed the brand changed from **{changes['brand'][0].title()}** "
-            f"to **{changes['brand'][1].title()}**. "
-            f"Would you like to start fresh for the {new_ctx or changes['brand'][1].title()}, "
+            f"I noticed the brand changed {old_b_str}to **{new_b}**. "
+            f"Would you like to start fresh for the {new_ctx or new_b}, "
             f"or keep the current context?"
         )
     else:  # full_switch
@@ -406,3 +417,216 @@ def apply_context_switch(memory: dict, switch_info: dict) -> dict:
         memory["entities"]["brand"] = new_brand
 
     return memory
+
+
+def handle_entity_change_request(user_message: str, memory: dict) -> dict | None:
+    """
+    Detects explicit requests from the user to change, reset, or switch an entity
+    (brand, model_number, appliance, part_type) or start over the conversation completely.
+
+    Returns a response dict if handled, or None if no explicit entity change request.
+    """
+    msg = user_message.lower().strip()
+
+    # 1. Global Reset / Start Over
+    if re.search(r"\b(start\s+over|start\s+fresh|reset\s+all|reset\s+chat|clear\s+session|start\s+new\s+chat|reset\s+conversation)\b", msg) or msg in ("reset", "start over", "start fresh"):
+        memory["entities"] = copy.deepcopy(DEFAULT_MEMORY["entities"])
+        memory["symptoms"] = []
+        memory["stage"] = "intake"
+        memory["intent"] = None
+        memory["diagnostic_round"] = 0
+        memory["questions_asked"] = []
+        memory["answers"] = []
+        memory["pending_context_switch"] = None
+
+        response_text = "Got it! I've reset the conversation. Tell me your appliance issue, model number, brand, or part number."
+        return {
+            "response": response_text,
+            "intent": "product_search",
+            "stage": "intake",
+            "entity_reset": True,
+            "field": "all",
+            "suggestions": [
+                {
+                    "question": "What appliance are you working with?",
+                    "options": ["Refrigerator", "Washer", "Dryer", "Dishwasher", "Oven / Range", "Other"]
+                }
+            ],
+            "products": [],
+            "ai_suggestions": [],
+            "entities": memory["entities"]
+        }
+
+    ALTER_VERBS = r"(?:change|update|modify|alter|switch|replace|edit|reset|different|instead|wrong|incorrect|new|fresh)"
+
+    # 2. Brand Change / Update Request
+    is_brand_change = bool(
+        re.search(fr"\b{ALTER_VERBS}\s+(?:the|my|this|a|an)?\s*brand\b", msg) or
+        re.search(r"\b(want|would\s+like)\s+to\s+(?:change|update|modify|alter|switch|replace|edit|reset)\s+(?:the|my|this|a|an)?\s*brand\b", msg) or
+        re.search(r"\buse\s+(?:a\s+different\s+|another\s+)?brand\b", msg) or
+        re.search(r"\bbrand\s+(is\s+)?(wrong|incorrect|different)\b", msg)
+    )
+
+    # 3. Model Number Change / Update Request
+    is_model_change = bool(
+        re.search(fr"\b{ALTER_VERBS}\s+(?:the|my|this|a|an)?\s*(model\s*number|model\s*no|model#|model)\b", msg) or
+        re.search(r"\b(want|would\s+like)\s+to\s+(?:change|update|modify|alter|switch|replace|edit|reset)\s+(?:the|my|this|a|an)?\s*(model\s*number|model\s*no|model#|model)\b", msg) or
+        re.search(r"\buse\s+(?:a\s+different\s+|another\s+)?model\b", msg) or
+        re.search(r"\bmodel\s+(is\s+)?(wrong|incorrect|different)\b", msg)
+    )
+
+    # 4. Appliance Change / Update Request
+    is_appliance_change = bool(
+        re.search(fr"\b{ALTER_VERBS}\s+(?:the|my|this|a|an)?\s*(appliance|machine|device)\b", msg) or
+        re.search(r"\b(want|would\s+like)\s+to\s+(?:change|update|modify|alter|switch|replace|edit|reset)\s+(?:the|my|this|a|an)?\s*(appliance|machine|device)\b", msg) or
+        re.search(r"\b(change|update|switch|replace|alter|modify)\s+(?:appliance\s+)?(?:to\s+a\s+|to\s+)?(refrigerator|fridge|washer|washing\s+machine|dryer|dishwasher|oven|range|freezer|microwave|ice\s+maker|air\s+conditioner)\b", msg) or
+        re.search(r"\buse\s+(?:a\s+different\s+|another\s+)?appliance\b", msg) or
+        re.search(r"\bappliance\s+(is\s+)?(wrong|incorrect|different)\b", msg)
+    )
+
+    # 5. Part Type Change / Update Request
+    is_part_change = bool(
+        re.search(fr"\b{ALTER_VERBS}\s+(?:the|my|this|a|an)?\s*(part\s*type|part|component)\b", msg) or
+        re.search(r"\b(want|would\s+like)\s+to\s+(?:change|update|modify|alter|switch|replace|edit|reset)\s+(?:the|my|this|a|an)?\s*(part\s*type|part|component)\b", msg) or
+        re.search(r"\buse\s+(?:a\s+different\s+|another\s+)?part\b", msg) or
+        re.search(r"\bpart\s+(is\s+)?(wrong|incorrect|different)\b", msg)
+    )
+
+    if not (is_brand_change or is_model_change or is_appliance_change or is_part_change):
+        return None
+
+    # ===== Handle Brand Change =====
+    if is_brand_change:
+        new_brand = validate_brand(msg)
+        if new_brand:
+            memory["entities"]["brand"] = new_brand
+            memory["entities"]["model_number"] = None
+            memory["entities"]["part_number"] = None
+            memory["stage"] = "intake"
+            response_text = f"Got it! I've updated your brand to **{new_brand.title()}**. What model number or part can I help you find?"
+            suggestions = []
+        else:
+            memory["entities"]["brand"] = None
+            memory["entities"]["model_number"] = None
+            memory["entities"]["part_number"] = None
+            memory["stage"] = "intake"
+            response_text = "Sure! What brand is your appliance?"
+            suggestions = [{
+                "question": "What brand is your appliance?",
+                "options": ["Samsung", "Whirlpool", "GE", "LG", "Maytag", "Other"]
+            }]
+
+        return {
+            "response": response_text,
+            "intent": memory.get("intent") or "product_search",
+            "stage": memory.get("stage", "intake"),
+            "entity_reset": True,
+            "field": "brand",
+            "suggestions": suggestions,
+            "products": [],
+            "ai_suggestions": [],
+            "entities": memory["entities"]
+        }
+
+    # ===== Handle Model Change =====
+    if is_model_change:
+        codes = detect_alphanumeric_codes(user_message)
+        new_model = codes.get("model_number")
+        if new_model:
+            memory["entities"]["model_number"] = new_model
+            memory["entities"]["part_number"] = None
+            response_text = f"Got it! Updated model number to **{new_model}**. What part or issue can I help you find?"
+            suggestions = []
+        else:
+            memory["entities"]["model_number"] = None
+            memory["entities"]["part_number"] = None
+            response_text = "Sure! What is your appliance's model number?"
+            suggestions = []
+
+        return {
+            "response": response_text,
+            "intent": memory.get("intent") or "product_search",
+            "stage": memory.get("stage", "intake"),
+            "entity_reset": True,
+            "field": "model_number",
+            "suggestions": suggestions,
+            "products": [],
+            "ai_suggestions": [],
+            "entities": memory["entities"]
+        }
+
+    # ===== Handle Appliance Change =====
+    if is_appliance_change:
+        new_appliance = detect_appliance_mention(msg)
+        if new_appliance:
+            memory["entities"] = copy.deepcopy(DEFAULT_MEMORY["entities"])
+            memory["entities"]["appliance"] = new_appliance
+            memory["symptoms"] = []
+            memory["stage"] = "intake"
+            memory["intent"] = None
+            response_text = f"Got it! Switched appliance to **{new_appliance.title()}**. What brand, model number, or issue can I help you with?"
+            suggestions = []
+        else:
+            memory["entities"] = copy.deepcopy(DEFAULT_MEMORY["entities"])
+            memory["symptoms"] = []
+            memory["stage"] = "intake"
+            memory["intent"] = None
+            response_text = "Sure! What appliance type are you working with?"
+            suggestions = [{
+                "question": "What appliance type are you working with?",
+                "options": ["Refrigerator", "Washer", "Dryer", "Dishwasher", "Oven / Range", "Other"]
+            }]
+
+        return {
+            "response": response_text,
+            "intent": "product_search",
+            "stage": "intake",
+            "entity_reset": True,
+            "field": "appliance",
+            "suggestions": suggestions,
+            "products": [],
+            "ai_suggestions": [],
+            "entities": memory["entities"]
+        }
+
+    # ===== Handle Part Type Change =====
+    if is_part_change:
+        memory["entities"]["part_type"] = []
+        memory["symptoms"] = []
+
+        part_suggestions_map = {
+            "refrigerator": ["Water Filter", "Ice Maker", "Door Gasket", "Compressor", "Fan Motor", "Other"],
+            "dishwasher":   ["Drain Pump", "Spray Arm", "Door Gasket", "Door Latch", "Control Board", "Other"],
+            "washer":       ["Drain Pump", "Water Inlet Valve", "Belt", "Door Gasket", "Motor", "Other"],
+            "dryer":        ["Heating Element", "Thermal Fuse", "Belt", "Drum Roller", "Thermostat", "Motor", "Other"],
+            "oven":         ["Heating Element", "Thermostat", "Door Gasket", "Igniter", "Control Board", "Other"],
+            "range":        ["Heating Element", "Igniter", "Burner Cap", "Control Board", "Thermostat", "Other"],
+            "microwave":    ["Magnetron", "Door Switch", "Turntable Motor", "Control Board", "Capacitor", "Other"],
+            "freezer":      ["Compressor", "Door Gasket", "Thermostat", "Fan Motor", "Defrost Heater", "Other"],
+        }
+        appliance = (memory["entities"].get("appliance") or "").strip().lower()
+        opts = part_suggestions_map.get(appliance)
+
+        if opts:
+            response_text = f"Sure! What part type do you need for your {appliance.title()}?"
+            suggestions = [{
+                "question": f"What part type do you need for your {appliance.title()}?",
+                "options": opts
+            }]
+        else:
+            response_text = "Sure! What part type or symptom are you looking for?"
+            suggestions = []
+
+        return {
+            "response": response_text,
+            "intent": memory.get("intent") or "product_search",
+            "stage": memory.get("stage", "intake"),
+            "entity_reset": True,
+            "field": "part_type",
+            "suggestions": suggestions,
+            "products": [],
+            "ai_suggestions": [],
+            "entities": memory["entities"]
+        }
+
+    return None

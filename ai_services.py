@@ -66,6 +66,7 @@ Intent rules:
 6. Order status / tracking / return / refund → "order_inquiry"
 7. "fallback" ONLY for messages with zero appliance context — e.g. pure greetings ("hi", "hello") or completely unrelated topics ("how do I make pasta")
 8. NEVER return "fallback" if ANY of these are present: brand, appliance type, part name, part number, model number, or symptom
+9. If user asks to CHANGE, UPDATE, MODIFY, ALTER, SWITCH, REPLACE, EDIT, or RESET any entity (brand, model number, appliance, or part type), set intent to "product_search" and extract any new entity values specified.
 
 User message: "{message}"
 
