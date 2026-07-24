@@ -3,10 +3,13 @@ encompass_service.py — Encompass inventory/availability lookups.
 """
 
 import os
+from dotenv import load_dotenv
 import logging
 import requests
 from concurrent.futures import ThreadPoolExecutor
 from config import Config
+
+load_dotenv()
 
 logger = logging.getLogger(__name__)
 
@@ -36,6 +39,8 @@ def get_encompass_availability(barcode: str) -> dict:
             "data": {"basePN": str(barcode)},
         }
         res = requests.post(ENCOMPASS_URL, json=payload, timeout=5)
+        res_json = res.json()
+        logger.info(f"Encompass raw response for basePN={barcode!r}: {res_json}")
         item = res.json().get("data", {})
 
         returned_pn = str(item.get("basePN", ""))
@@ -80,19 +85,22 @@ def enrich_with_availability(products: list, limit: int = 8) -> list:
 
     def _fetch_one(args):
         i, product = args
-        if i >= limit:
-            product["availability"] = {"status": "not_checked"}
-            return
-        barcode = product.get("barcode")
-        if not barcode:
-            product["availability"] = {"status": "no_barcode"}
-            return
-        availability = get_encompass_availability(barcode)
-        if availability["status"] == "out_of_stock" and product.get("inventory_available"):
-            availability["status"] = "out_of_stock"
-        product["availability"] = availability
+        try:
+            if i >= limit:
+                product["availability"] = {"status": "not_checked"}
+                return
+            barcode = product.get("barcode")
+            if not barcode:
+                product["availability"] = {"status": "no_barcode"}
+                return
+            availability = get_encompass_availability(barcode)
+            logger.info(f"Encompass result for barcode={barcode!r} (sku={product.get('sku')!r}): {availability}")
+            product["availability"] = availability
+        except Exception as exc:
+            logger.error(f"_fetch_one failed for product sku={product.get('sku')!r} barcode={product.get('barcode')!r}: {exc}")
+            product["availability"] = {"status": "error"}
 
     with ThreadPoolExecutor(max_workers=8) as executor:
-        executor.map(_fetch_one, enumerate(enriched))
+        list(executor.map(_fetch_one, enumerate(enriched)))
 
     return enriched
