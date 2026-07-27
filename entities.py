@@ -57,61 +57,92 @@ DEFAULT_MEMORY: dict = {
 }
 
 # ---------------------------------------------------------------------------
+UNIVERSAL_PARTS: set[str] = {
+    "power cord", "cord", "power cable", "power wire", "plug", "electric cord",
+    "wire harness", "harness", "wire", "wiring", "wire connector",
+    "fuse", "thermal fuse", "inline fuse",
+    "screw", "bolt", "nut", "washer", "clip", "clamp", "bracket", "mount", "mounting bracket",
+    "knob", "dial", "button", "switch",
+    "relay", "overload", "capacitor", "timer", "control board", "board", "main board", "display board", "module", "circuit board",
+    "sensor", "thermistor", "temperature sensor", "probe",
+    "terminal", "terminal block",
+    "foot", "leg", "leveling leg", "levelling leg", "glide",
+    "handle", "door handle",
+    "seal", "gasket", "door gasket",
+    "light bulb", "bulb", "lamp", "light",
+    "touch up paint", "paint",
+    "manual", "user manual",
+    "filter",
+    "hose", "drain hose", "fill hose", "pipe", "tube", "tubing",
+}
+
+# ---------------------------------------------------------------------------
 # Appliance <-> Part-type compatibility map
 # ---------------------------------------------------------------------------
 APPLIANCE_PART_COMPATIBILITY: dict[str, set[str]] = {
     "refrigerator": {
         "water filter", "air filter", "ice maker", "compressor", "thermostat",
         "door gasket", "gasket", "fan motor", "evaporator fan motor", "condenser fan motor",
-        "water inlet valve", "door shelf", "crisper drawer", "light bulb", "defrost heater",
+        "water inlet valve", "door shelf", "shelf", "crisper drawer", "drawer", "light bulb", "defrost heater",
         "defrost thermostat", "temperature sensor", "start relay", "capacitor",
-        "door hinge", "shelf bracket", "ice bin", "dispenser", "control board",
+        "door hinge", "hinge", "shelf bracket", "ice bin", "dispenser", "control board",
+        "defrost timer", "timer", "handle", "door handle", "cold control", "overload",
+        "wire harness", "harness", "filter", "water line", "ice dispenser", "auger",
+        "auger motor", "fan blade", "drain pan", "drip pan", "power cord", "power cable", "cord",
     },
     "dishwasher": {
         "drain pump", "wash pump", "spray arm", "door gasket", "gasket", "door latch",
         "control board", "water inlet valve", "heating element", "thermostat",
         "timer", "rack", "roller", "basket", "detergent dispenser", "float switch",
-        "door spring", "door hinge", "tub", "circulation pump",
+        "door spring", "door hinge", "tub", "circulation pump", "fill hose", "drain hose",
+        "hose", "chopper", "impeller", "sump", "door seal", "tine", "rack slide", "wheel",
+        "power cord", "power cable", "cord",
     },
     "washer": {
         "drain pump", "water inlet valve", "door gasket", "gasket", "belt", "motor",
         "lid switch", "door latch", "control board", "agitator", "suspension rod",
         "shock absorber", "bearing", "seal", "tub", "drum", "capacitor",
-        "pressure switch", "timer", "clutch", "coupler",
+        "pressure switch", "timer", "clutch", "coupler", "fill hose", "drain hose", "hose",
+        "stator", "rotor", "shift actuator", "actuator", "power cord", "power cable", "cord",
     },
     "dryer": {
         "heating element", "thermal fuse", "thermostat", "belt", "drum roller",
         "idler pulley", "motor", "door gasket", "gasket", "door switch", "control board",
-        "moisture sensor", "igniter", "gas valve", "drum seal", "lint filter", "vent",
+        "moisture sensor", "igniter", "gas valve", "drum seal", "lint filter", "filter",
+        "vent", "vent hose", "blower wheel", "wheel", "felt seal", "seal", "power cord",
+        "power cable", "cord", "power cord kit", "terminal block",
     },
     "oven": {
         "heating element", "bake element", "broil element", "thermostat", "igniter",
         "door gasket", "gasket", "door hinge", "control board", "temperature sensor",
-        "door spring", "oven rack", "burner cap", "burner grate", "gas valve",
+        "door spring", "oven rack", "rack", "burner cap", "burner grate", "gas valve",
+        "door glass", "probe", "power cord", "power cable", "cord", "power cord kit", "terminal block",
     },
     "range": {
         "heating element", "bake element", "broil element", "thermostat", "igniter",
         "door gasket", "gasket", "door hinge", "control board", "temperature sensor",
         "burner cap", "burner grate", "gas valve", "drip pan", "coil element",
+        "surface element", "knob", "power cord", "power cable", "cord", "power cord kit", "terminal block",
     },
     "microwave": {
         "magnetron", "diode", "capacitor", "door switch", "turntable motor",
-        "turntable tray", "control board", "fan motor", "light bulb", "door gasket",
-        "waveguide cover", "high voltage transformer",
+        "turntable tray", "turntable", "control board", "fan motor", "light bulb", "door gasket",
+        "waveguide cover", "high voltage transformer", "fuse", "latch", "power cord", "power cable", "cord",
     },
     "freezer": {
         "compressor", "thermostat", "door gasket", "gasket", "fan motor",
         "defrost heater", "defrost thermostat", "start relay", "control board",
-        "door hinge", "shelf",
+        "door hinge", "shelf", "basket", "key", "power cord", "power cable", "cord",
     },
     "ice maker": {
         "ice maker module", "water inlet valve", "ice bin", "auger motor",
-        "evaporator", "thermostat", "control board", "water filter",
+        "evaporator", "thermostat", "control board", "water filter", "water line", "tubing",
+        "power cord", "power cable", "cord",
     },
     "air conditioner": {
-        "compressor", "fan motor", "capacitor", "thermostat", "filter",
+        "compressor", "fan motor", "capacitor", "thermostat", "filter", "air filter",
         "control board", "relay", "contactor", "evaporator coil", "condenser coil",
-        "drain pan", "drain pump",
+        "drain pan", "drain pump", "remote", "exhaust hose", "power cord", "power cable", "cord",
     },
 }
 
@@ -187,7 +218,7 @@ def merge_entities(memory: dict, new_data: dict, source: str = "ai") -> dict:
         part_type  – accumulated (AI-safe)
         appliance  – written freely by AI; update if a new value arrives
         brand      – written freely by AI; update if a new value arrives
-        model_number / part_number – verified source only
+        model_number / part_number – written if source is verified or key missing
     """
 
     for key, value in new_data.items():
@@ -227,9 +258,9 @@ def merge_entities(memory: dict, new_data: dict, source: str = "ai") -> dict:
             memory["entities"]["brand"] = value
 
         else:
-            if source != "verified":
-                continue
-            if key in memory["entities"] and not memory["entities"].get(key):
+            if source == "verified":
+                memory["entities"][key] = value
+            elif key in memory["entities"] and not memory["entities"].get(key):
                 memory["entities"][key] = value
 
     return memory
@@ -250,6 +281,10 @@ def check_part_appliance_compatibility(appliance: str | None, part_types: list[s
     incompatible = []
     for pt in part_types:
         pt_lower = pt.strip().lower()
+        is_universal = any(u in pt_lower or pt_lower in u for u in UNIVERSAL_PARTS)
+        if is_universal:
+            continue
+
         is_compatible = any(
             pt_lower in valid.lower() or valid.lower() in pt_lower
             for valid in valid_parts
@@ -273,7 +308,8 @@ def filter_parts_by_appliance(appliance: str | None, parts: list[str]) -> list[s
     compatible = []
     for pt in parts:
         pt_lower = pt.strip().lower()
-        is_compatible = any(
+        is_universal = any(u in pt_lower or pt_lower in u for u in UNIVERSAL_PARTS)
+        is_compatible = is_universal or any(
             pt_lower in valid.lower() or valid.lower() in pt_lower
             for valid in valid_parts
         )
@@ -299,12 +335,16 @@ def detect_context_switch(memory: dict, new_entities: dict, user_message: str) -
     switch_type: str | None = None
     incompatible_parts: list[str] = []
 
-    # A stale part_number/model_number is "prior context" too — if the user
-    # never told us an appliance/brand but we're already locked onto a
-    # specific part, and they now mention one for the first time, that part
-    # may not even belong to the new appliance/brand. Treat it the same as
-    # an explicit change rather than silently keeping the old part attached.
-    has_locked_part = bool(old_entities.get("part_number") or old_entities.get("model_number"))
+    old_model = (old_entities.get("model_number") or "").strip().lower()
+    new_model = (new_entities.get("model_number") or "").strip().lower()
+    old_part = (old_entities.get("part_number") or "").strip().lower()
+    new_part = (new_entities.get("part_number") or "").strip().lower()
+
+    same_model_or_part = bool(
+        (old_model and (new_model == old_model or not new_model)) or
+        (old_part and (new_part == old_part or not new_part))
+    )
+    has_locked_part = bool((old_part or old_model) and not same_model_or_part)
 
     old_appliance = (old_entities.get("appliance") or "").strip().lower()
     new_appliance = (new_entities.get("appliance") or "").strip().lower()

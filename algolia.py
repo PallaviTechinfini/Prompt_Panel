@@ -252,14 +252,13 @@ def verify_with_algolia(detected: dict) -> dict:
     Cross-checks regex-detected part/model numbers against Algolia to avoid
     misclassification.
     OPTIMIZED: runs part_number and model_number lookups in parallel.
-    Returns only verified keys.
+    Returns verified keys.
     """
     verified = {}
     candidates = [
         ("part_number", detected.get("part_number")),
         ("model_number", detected.get("model_number")),
     ]
-    # Filter out empty values
     candidates = [(field, value) for field, value in candidates if value]
 
     if not candidates:
@@ -267,22 +266,55 @@ def verify_with_algolia(detected: dict) -> dict:
 
     def _lookup(field_value):
         field, value = field_value
-        logger.info(f"value-{value}")
-        res = algolia_index.search(value, {"hitsPerPage": 10})
-        logger.info(f"res-:{res}")
-        hits = res.get("hits", [])
-        logger.info(f"hits-:{hits}")
-        if not hits:
-            return field, None
-        product_type = hits[0].get("product_type", "").lower()
-        logger.info(f"product_type-:{product_type}")
-        if product_type in ["part", "nla"]:
-            return "part_number", value
-        elif product_type in ["model", "part with model", "part with model nla"]:
-            return "model_number", value
-        return field, None
+        val_upper = str(value).strip().upper()
+        logger.info(f"verify_with_algolia checking field={field}, value={value}")
 
-    # OPTIMIZATION #4: run both lookups in parallel
+        # 1. Exact SKU filter search
+        try:
+            res_sku = algolia_index.search("", {
+                "filters": f'sku:"{value}"',
+                "hitsPerPage": 5
+            })
+            hits_sku = res_sku.get("hits", [])
+            if hits_sku:
+                ptype = (hits_sku[0].get("product_type") or "").lower()
+                if ptype in ["model", "part with model", "part with model nla"]:
+                    return "model_number", value
+                elif ptype in ["part", "nla"]:
+                    return "part_number", value
+        except Exception as exc:
+            logger.warning(f"SKU search failed in verify_with_algolia: {exc}")
+
+        # 2. General search for value
+        res = algolia_index.search(value, {"hitsPerPage": 10})
+        hits = res.get("hits", [])
+        if hits:
+            # Check if any hit's SKU matches value exactly
+            for hit in hits:
+                hit_sku = str(hit.get("sku", "")).strip().upper()
+                if hit_sku == val_upper:
+                    ptype = (hit.get("product_type") or "").lower()
+                    if ptype in ["model", "part with model", "part with model nla"]:
+                        return "model_number", value
+                    elif ptype in ["part", "nla"]:
+                        return "part_number", value
+
+            # If hit was found because value appears in compatible models meta, it's a MODEL number!
+            for hit in hits:
+                meta = hit.get("meta") or {}
+                models_raw = str(meta.get("custom", {}).get("models", "")).upper()
+                if val_upper in models_raw:
+                    return "model_number", value
+
+            # Fallback to top hit product_type if available
+            top_ptype = (hits[0].get("product_type") or "").lower()
+            if top_ptype in ["model", "part with model", "part with model nla"]:
+                return "model_number", value
+            elif top_ptype in ["part", "nla"]:
+                return "part_number", value
+
+        return field, value
+
     with ThreadPoolExecutor(max_workers=2) as executor:
         futures = {executor.submit(_lookup, cv): cv for cv in candidates}
         for future in as_completed(futures):
