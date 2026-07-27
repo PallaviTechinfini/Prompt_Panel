@@ -490,15 +490,11 @@ def chat():
     # -----------------------------------------------------------------------
     # 3. Detect alphanumeric codes + verify against Algolia
     # -----------------------------------------------------------------------
+    verified_codes = {}
     if not order_in_progress:
         raw_detected = detect_alphanumeric_codes(user_message)
-        verified = verify_with_algolia(raw_detected)
-        logger.info(f"Detected: {raw_detected} | Verified: {verified}")
-
-        for key in ["part_number", "model_number"]:
-            if verified.get(key):
-                logger.info(f"inside if")
-                memory["entities"][key] = verified[key]
+        verified_codes = verify_with_algolia(raw_detected)
+        logger.info(f"Detected: {raw_detected} | Verified: {verified_codes}")
     else:
         logger.info("Detected: skipped (order flow) | Verified: skipped")
 
@@ -683,11 +679,17 @@ def chat():
                 memory["intent"] = "product_search"
                 logger.info(f"Intent upgraded from fallback → product_search (validate_brand found: {brand})")
 
+        # Combine AI-extracted entities + verified alphanumeric codes for context-switch detection
+        this_turn_entities = {**extracted}
+        for key in ["part_number", "model_number"]:
+            if verified_codes.get(key):
+                this_turn_entities[key] = verified_codes[key]
+
         # -------------------------------------------------------------------
         # 4b. Context-switch detection
         # -------------------------------------------------------------------
         if not memory.get("pending_context_switch"):
-            switch_info = detect_context_switch(memory, extracted, user_message)
+            switch_info = detect_context_switch(memory, this_turn_entities, user_message)
             if switch_info:
                 logger.info(f"Context switch detected: {switch_info['type']} | {switch_info['changed_fields']}")
                 memory["pending_context_switch"] = switch_info
@@ -714,7 +716,9 @@ def chat():
                     "entities": memory["entities"],
                 })
 
-        memory = merge_entities(memory, extracted)
+        memory = merge_entities(memory, extracted, source="ai")
+        if verified_codes:
+            memory = merge_entities(memory, verified_codes, source="verified")
 
         # validate_brand() is a direct regex match against BRAND_LIST — always
         # authoritative. Force-write it here so merge_entities' "don't overwrite"
