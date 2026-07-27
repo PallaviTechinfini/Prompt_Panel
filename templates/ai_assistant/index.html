@@ -2876,7 +2876,23 @@
         if (Array.isArray(val)) val = val.join(", ");
         if (!val) return "";
         const safeVal = String(val).replace(/</g, "&lt;").replace(/>/g, "&gt;");
-        return `<div class="entity-chip"><span class="entity-chip-key">${f.label}</span><span class="entity-chip-val">${safeVal}</span></div>`;
+        return `
+<div class="entity-chip">
+
+<span class="entity-chip-key">${f.label}</span>
+
+<span class="entity-chip-val">${safeVal}</span>
+
+<button
+class="entity-edit-btn"
+onclick="editDetectedEntity('${f.key}')">
+
+✏️
+
+</button>
+
+</div>
+`;
       }).filter(Boolean).join("");
 
       if (!chipsHtml) {
@@ -4640,6 +4656,35 @@
       await fetch(`${BASE_URL}/reset-session`, { method: "POST", credentials: "include" });
       addMessage("assistant", "Hello 👋 I'm your Part Finder AI Assistant. Tell me the appliance issue, model number, brand, or part number.");
     });
+
+
+    let editingEntity = "";
+
+    function editDetectedEntity(field) {
+      editingEntity = field;
+
+      const map = {
+        model_number: "model number",
+        brand: "brand",
+        appliance: "appliance",
+        part_type: "part type",
+      };
+
+      // Re-enable input box if it was disabled (e.g., by post-product actions)
+      if (chatInput) {
+        chatInput.disabled = false;
+        chatInput.placeholder = "Search by model or part number, explore parts, or troubleshoot your appliance...";
+        chatInput.focus();
+      }
+
+      // Remove post-product action row if present
+      const postActionRow = document.getElementById("post-product-action-msg");
+      if (postActionRow) postActionRow.remove();
+
+      if (map[field]) {
+        sendMessage("change " + map[field]);
+      }
+    }
 
   </script>
 </body>
