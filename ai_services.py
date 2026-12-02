@@ -107,39 +107,39 @@ def detect_intent(message: str, memory: dict, model: str = "gpt-4o-mini") -> str
     return detect_intent_and_entities(message, memory, model=model).get("intent", "fallback")
 
 
-def extract_entities_ai(user_message: str, model: str = "gpt-4o-mini") -> dict:
-    """
-    Kept for backward-compatibility but in the main chat() route we now call
-    detect_intent_and_entities() once instead of this + detect_intent() separately.
-    """
-    prompt = f"""Extract appliance information from the user message. Return JSON only.
+# def extract_entities_ai(user_message: str, model: str = "gpt-4o-mini") -> dict:
+#     """
+#     Kept for backward-compatibility but in the main chat() route we now call
+#     detect_intent_and_entities() once instead of this + detect_intent() separately.
+#     """
+#     prompt = f"""Extract appliance information from the user message. Return JSON only.
 
-RULES:
-- Keep values concise and lowercase.
-- If a field is not mentioned, return null.
+# RULES:
+# - Keep values concise and lowercase.
+# - If a field is not mentioned, return null.
 
-FIELDS:
-- appliance: type of appliance (e.g. "refrigerator", "washer", "dryer", "dishwasher")
-- brand: appliance brand if mentioned (e.g. "ge", "lg", "whirlpool"). Return null if none.
-- part_type: specific part name (e.g. "drain pump", "water filter", "door gasket")
-- symptom: described problem (e.g. "not cooling", "leaking", "making noise")
+# FIELDS:
+# - appliance: type of appliance (e.g. "refrigerator", "washer", "dryer", "dishwasher")
+# - brand: appliance brand if mentioned (e.g. "ge", "lg", "whirlpool"). Return null if none.
+# - part_type: specific part name (e.g. "drain pump", "water filter", "door gasket")
+# - symptom: described problem (e.g. "not cooling", "leaking", "making noise")
 
-USER: "{user_message}"
+# USER: "{user_message}"
 
-OUTPUT (JSON only, no markdown):
-{{"appliance": null, "brand": null, "part_type": null, "symptom": null}}"""
+# OUTPUT (JSON only, no markdown):
+# {{"appliance": null, "brand": null, "part_type": null, "symptom": null}}"""
 
-    try:
-        res = openai_client.chat.completions.create(
-            model=model,
-            messages=[{"role": "user", "content": prompt}],
-            temperature=0,
-            response_format={"type": "json_object"},
-        )
-        return json.loads(res.choices[0].message.content)
-    except Exception as exc:
-        logger.error(f"extract_entities_ai failed: {exc}")
-        return {}
+#     try:
+#         res = openai_client.chat.completions.create(
+#             model=model,
+#             messages=[{"role": "user", "content": prompt}],
+#             temperature=0,
+#             response_format={"type": "json_object"},
+#         )
+#         return json.loads(res.choices[0].message.content)
+#     except Exception as exc:
+#         logger.error(f"extract_entities_ai failed: {exc}")
+#         return {}
 
 # ===========================================================================
 # AI FLOW FUNCTIONS

@@ -71,6 +71,7 @@ from ai_services import (
     generate_ai_product_suggestions,
 )
 from product_search import execute_product_search
+from prompt_manager_app import prompt_manager_bp
 
 # ---------------------------------------------------------------------------
 # Logging
@@ -86,6 +87,8 @@ sys.stderr = io.TextIOWrapper(sys.stderr.buffer, encoding="utf-8")
 # ---------------------------------------------------------------------------
 app = Flask(__name__)
 app.secret_key = "chatbot_secret_key"
+
+app.register_blueprint(prompt_manager_bp)
 
 # Sessions (and the conversation memory carried in them) auto-reset after
 # 1 hour of inactivity — see setup_session() below.
@@ -146,6 +149,16 @@ def home():
 @app.route("/compatibility-check")
 def compatibility_page():
     return render_template("ai_assistant/compatibility.html",BASE_URL=BASE_URL)
+
+
+@app.route("/prompt_panel")
+@app.route("/prompt-panel")
+@app.route("/prompt_manager")
+@app.route("/prompt-manager")
+@app.route("/prompt_panel.html")
+def prompt_panel_page():
+    return render_template("prompt_panel.html", BASE_URL=BASE_URL)
+
 
 
 # ===========================================================================
@@ -1537,6 +1550,7 @@ def analytics_cart_events():
 
 
 if __name__ == "__main__":
+    debug_mode = os.getenv('FLASK_DEBUG', '0') == '1'
     # -------------------------------------------------------------------------
     # For development only. In production use gunicorn or waitress:
     #
@@ -1546,4 +1560,4 @@ if __name__ == "__main__":
     #   pip install waitress
     #   waitress-serve --port=5000 app:app
     # -------------------------------------------------------------------------
-    app.run(debug=True)
+    app.run(debug=debug_mode, port=int(os.getenv('PORT', '5001')))

@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Session Chat & Prompt Panel</title>
+  <!-- Tailwind CSS & Inter Font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"
+    rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+
+    .code-box {
+      background-color: #f1f5f9;
+      border: 1px solid #cbd5e1;
+      color: #1e293b;
+    }
+
+    .diff-add {
+      background-color: #dcfce7;
+      color: #15803d;
+      text-decoration: none;
+      padding: 2px 4px;
+      border-radius: 2px;
+    }
+
+    .diff-del {
+      background-color: #fee2e2;
+      color: #b91c1c;
+      text-decoration: line-through;
+      padding: 2px 4px;
+      border-radius: 2px;
+    }
+  </style>
+</head>
+
+<body class="font-sans min-h-screen flex flex-col antialiased text-slate-900 bg-slate-50">
+
+  <!-- LIGHT NAVBAR -->
+  <header
+    class="bg-white border-b border-slate-200 sticky top-0 z-40 px-6 py-4 flex flex-wrap items-center justify-between shadow-sm">
+    <div class="flex items-center space-x-3">
+      <div class="bg-blue-600 text-white p-2 rounded-lg font-bold text-lg shadow-sm">💬</div>
+      <div>
+        <h1 class="text-lg font-bold text-slate-900">Session Conversations & Prompt Panel</h1>
+        <p class="text-xs text-slate-500">View complete chat conversations per session & test custom prompts</p>
+      </div>
+    </div>
+
+    <!-- 2 CLEAN TABS -->
+    <div class="flex items-center space-x-2 bg-slate-100 p-1 rounded-xl border border-slate-200">
+      <button id="tab-btn-logs" onclick="openPage('logs')"
+        class="px-5 py-2 rounded-lg text-sm font-semibold transition bg-blue-600 text-white shadow-sm">
+        Page 1: Session Conversations
+      </button>
+      <button id="tab-btn-tester" onclick="openPage('tester')"
+        class="px-5 py-2 rounded-lg text-sm font-semibold transition text-slate-600 hover:text-slate-900 hover:bg-slate-200/60">
+        Page 2: Prompt Tester
+      </button>
+    </div>
+  </header>
+
+  <main class="flex-1 p-6 max-w-6xl w-full mx-auto space-y-6">
+
+    <!-- ================================================================= -->
+    <!-- PAGE 1: SESSION CONVERSATIONS -->
+    <!-- ================================================================= -->
+    <div id="page-logs" class="space-y-4">
+
+      <!-- Search & Controls -->
+      <div
+        class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm flex flex-wrap items-center justify-between gap-4">
+        <div class="flex-1 min-w-[240px]">
+          <input id="search-input" type="text" onkeyup="filterSessions()"
+            placeholder="🔍 Search session ID, queries, or keywords..."
+            class="w-full bg-slate-50 border border-slate-300 rounded-lg px-3.5 py-2 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:border-blue-500 focus:bg-white">
+        </div>
+        <button onclick="fetchSessions()"
+          class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg text-sm font-semibold border border-slate-300 transition">
+          Refresh Sessions
+        </button>
+      </div>
+
+      <!-- Sessions List -->
+      <div id="sessions-list" class="space-y-6">
+        <div class="bg-white p-8 rounded-xl border border-slate-200 text-center text-slate-500 shadow-sm">
+          Loading session conversations...
+        </div>
+      </div>
+    </div>
+
+
+    <!-- ================================================================= -->
+    <!-- PAGE 2: PROMPT TESTER -->
+    <!-- ================================================================= -->
+    <div id="page-tester" class="space-y-6 hidden">
+
+      <!-- Top Presets & Controls Bar -->
+      <div
+        class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <h2 class="text-base font-bold text-slate-900">Custom Prompt Tester</h2>
+          <p class="text-xs text-slate-500">Edit the prompt below and click "Run Test" to see how the AI responds</p>
+        </div>
+        <div class="flex items-center gap-3">
+          <select id="preset-select" onchange="loadPreset()"
+            class="bg-slate-50 border border-slate-300 rounded-lg px-3 py-1.5 text-xs text-slate-700 focus:outline-none focus:border-blue-500">
+            <option value="">Load Default Preset Prompt...</option>
+          </select>
+          <label
+            class="flex items-center gap-2 text-xs font-semibold text-slate-700 cursor-pointer bg-slate-50 border border-slate-300 px-3 py-1.5 rounded-lg">
+            <input type="checkbox" id="compare-checkbox" onchange="toggleCompare()" class="rounded text-blue-600">
+            Compare 2 Prompts
+          </label>
+        </div>
+      </div>
+
+      <!-- User Query Input -->
+      <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm space-y-2">
+        <label class="block text-xs font-bold uppercase tracking-wider text-slate-600">Customer Query to Test</label>
+        <input id="test-query" type="text"
+          placeholder="e.g. My washer is leaking water from the bottom and not spinning"
+          class="w-full bg-slate-50 border border-slate-300 rounded-lg p-3 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:border-blue-500 focus:bg-white">
+      </div>
+
+      <!-- Prompts Area -->
+      <div id="prompts-grid" class="grid grid-cols-1 gap-6">
+
+        <!-- Prompt A -->
+        <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm space-y-2">
+          <div class="flex justify-between items-center">
+            <label id="prompt-a-label" class="block text-xs font-bold text-blue-700 uppercase tracking-wider">System
+              Prompt (Editable)</label>
+            <button onclick="copyField('prompt-a')" class="text-xs text-blue-600 hover:underline">Copy Prompt</button>
+          </div>
+          <textarea id="prompt-a" rows="12"
+            class="w-full bg-slate-50 border border-slate-300 rounded-lg p-3 text-xs text-slate-800 font-mono focus:outline-none focus:border-blue-500 leading-relaxed"
+            placeholder="Type or edit system prompt here..."></textarea>
+        </div>
+
+        <!-- Prompt B (Comparison Mode) -->
+        <div id="prompt-b-container" class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm space-y-2 hidden">
+          <div class="flex justify-between items-center">
+            <label class="block text-xs font-bold text-amber-700 uppercase tracking-wider">Prompt B (Variant to
+              compare)</label>
+            <button onclick="copyField('prompt-b')" class="text-xs text-blue-600 hover:underline">Copy Prompt</button>
+          </div>
+          <textarea id="prompt-b" rows="12"
+            class="w-full bg-slate-50 border border-slate-300 rounded-lg p-3 text-xs text-slate-800 font-mono focus:outline-none focus:border-amber-500 leading-relaxed"
+            placeholder="Type prompt B to compare against prompt A..."></textarea>
+        </div>
+      </div>
+
+      <!-- Submit Button -->
+      <div class="flex justify-end">
+        <button id="run-btn" onclick="runTest()"
+          class="px-8 py-3 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-xl shadow-md transition flex items-center gap-2 text-sm">
+          <span>🚀 Run Test</span>
+        </button>
+      </div>
+
+      <!-- Result Box -->
+      <div id="result-box" class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm space-y-4 hidden">
+        <h3 class="text-sm font-bold text-slate-900 border-b border-slate-200 pb-2">AI Response Output</h3>
+
+        <div id="result-grid" class="grid grid-cols-1 gap-6">
+          <div class="space-y-2">
+            <div class="flex justify-between items-center text-xs font-semibold text-slate-500">
+              <span>Response (Prompt A)</span>
+              <span id="meta-a" class="font-mono text-slate-400">-- ms</span>
+            </div>
+            <pre id="output-a"
+              class="code-box p-4 rounded-lg font-mono text-xs max-h-96 overflow-y-auto whitespace-pre-wrap leading-relaxed"></pre>
+          </div>
+
+          <div id="output-b-box" class="space-y-2 hidden">
+            <div class="flex justify-between items-center text-xs font-semibold text-slate-500">
+              <span>Response (Prompt B)</span>
+              <span id="meta-b" class="font-mono text-slate-400">-- ms</span>
+            </div>
+            <pre id="output-b"
+              class="code-box p-4 rounded-lg font-mono text-xs max-h-96 overflow-y-auto whitespace-pre-wrap leading-relaxed"></pre>
+          </div>
+        </div>
+
+        <div id="diff-box" class="space-y-2 hidden border-t border-slate-200 pt-4">
+          <h4 class="text-xs font-bold text-slate-600 uppercase tracking-wider">Differences (Prompt A vs Prompt B)</h4>
+          <div id="diff-content"
+            class="code-box p-3 rounded-lg font-mono text-xs max-h-48 overflow-y-auto leading-relaxed"></div>
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <!-- JAVASCRIPT LOGIC -->
+  <script>
+    let sessionsData = [];
+    let presetsData = [];
+    let lastSessionsHash = "";
+    const BASE_URL = '{{ BASE_URL }}';
+
+    // Switch Page
+    function openPage(page) {
+      const logsView = document.getElementById('page-logs');
+      const testerView = document.getElementById('page-tester');
+      const btnLogs = document.getElementById('tab-btn-logs');
+      const btnTester = document.getElementById('tab-btn-tester');
+
+      if (page === 'logs') {
+        logsView.classList.remove('hidden');
+        testerView.classList.add('hidden');
+        btnLogs.className = "px-5 py-2 rounded-lg text-sm font-semibold transition bg-blue-600 text-white shadow-sm";
+        btnTester.className = "px-5 py-2 rounded-lg text-sm font-semibold transition text-slate-600 hover:text-slate-900 hover:bg-slate-200/60";
+      } else {
+        testerView.classList.remove('hidden');
+        logsView.classList.add('hidden');
+        btnTester.className = "px-5 py-2 rounded-lg text-sm font-semibold transition bg-blue-600 text-white shadow-sm";
+        btnLogs.className = "px-5 py-2 rounded-lg text-sm font-semibold transition text-slate-600 hover:text-slate-900 hover:bg-slate-200/60";
+      }
+    }
+
+    // Toggle Compare Mode
+    function toggleCompare() {
+      const isChecked = document.getElementById('compare-checkbox').checked;
+      const bContainer = document.getElementById('prompt-b-container');
+      const grid = document.getElementById('prompts-grid');
+      const aLabel = document.getElementById('prompt-a-label');
+
+      if (isChecked) {
+        bContainer.classList.remove('hidden');
+        grid.className = "grid grid-cols-1 md:grid-cols-2 gap-6";
+        aLabel.innerText = "Prompt A (Baseline)";
+      } else {
+        bContainer.classList.add('hidden');
+        grid.className = "grid grid-cols-1 gap-6";
+        aLabel.innerText = "System Prompt (Editable)";
+      }
+    }
+
+    // Escape HTML
+    function escapeHtml(str) {
+      if (!str) return '';
+      return String(str).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    }
+
+    // Fetch Sessions
+    async function fetchSessions() {
+      try {
+        const res = await fetch(`${BASE_URL}/api/logs`);
+        const data = await res.json();
+        const sessions = data.sessions || [];
+        const currentHash = JSON.stringify(sessions);
+
+        if (currentHash !== lastSessionsHash) {
+          sessionsData = sessions;
+          lastSessionsHash = currentHash;
+          renderSessionsList(sessionsData);
+        }
+      } catch (err) {
+        console.error("Error fetching sessions:", err);
+      }
+    }
+
+    // Render Grouped Sessions List
+    function renderSessionsList(sessions) {
+      const container = document.getElementById('sessions-list');
+      if (!sessions || sessions.length === 0) {
+        container.innerHTML = `<div class="bg-white p-8 rounded-xl border border-slate-200 text-center text-slate-500 shadow-sm">No session conversations found.</div>`;
+        return;
+      }
+
+      container.innerHTML = sessions.map((sess, sIndex) => `
+        <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden space-y-0">
+          <!-- Session Header Bar -->
+          <div class="bg-slate-100 px-5 py-3.5 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+              <span class="font-bold text-xs bg-blue-600 text-white px-2.5 py-1 rounded-md shadow-sm">
+                ${escapeHtml(sess.first_intent || 'troubleshooting')}
+              </span>
+              <span class="font-mono text-xs font-semibold text-slate-800">
+                Session ID: ${escapeHtml(sess.session_id)}
+              </span>
+              <span class="text-xs bg-slate-200 text-slate-700 px-2 py-0.5 rounded font-medium">
+                ${sess.turn_count} Turn${sess.turn_count > 1 ? 's' : ''}
+              </span>
+            </div>
+            <div class="flex items-center gap-3">
+              <span class="text-xs font-mono text-slate-500">${sess.first_message_at}</span>
+            </div>
+          </div>
+
+          <!-- Session Turns Transcript -->
+          <div class="p-5 space-y-5 divide-y divide-slate-100">
+            ${sess.turns.map((t, tIndex) => `
+              <div class="${tIndex > 0 ? 'pt-4' : ''} space-y-3">
+                <div class="flex items-center justify-between text-xs font-semibold text-slate-500">
+                  <span class="flex items-center gap-1.5 text-blue-700">
+                    <span class="w-2 h-2 rounded-full bg-blue-500"></span>
+                    Turn #${tIndex + 1} (${t.created_at})
+                  </span>
+                  <button onclick="sendTurnToTester(${sIndex}, ${tIndex})" class="px-2.5 py-1 bg-slate-100 hover:bg-slate-200 text-blue-600 font-semibold rounded border border-slate-300 text-[11px] transition">
+                    ✏️ Test Turn #${tIndex + 1} in Page 2
+                  </button>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
+                  <!-- User Query -->
+                  <div class="space-y-1">
+                    <span class="font-bold text-slate-500 uppercase tracking-wider text-[11px]">User Query</span>
+                    <div class="bg-blue-50/50 p-3 rounded-lg border border-blue-100 font-medium text-slate-900 leading-relaxed">
+                      💬 "${escapeHtml(t.user_query)}"
+                    </div>
+                  </div>
+
+                  <!-- System Prompt Executed -->
+                  <div class="space-y-1">
+                    <div class="flex justify-between items-center">
+                      <span class="font-bold text-slate-500 uppercase tracking-wider text-[11px]">Executed System Prompt</span>
+                      <button onclick="copyRaw(\`${encodeURIComponent(t.prompt)}\`)" class="text-[11px] text-blue-600 hover:underline">Copy</button>
+                    </div>
+                    <pre class="code-box p-3 rounded-lg font-mono text-[11px] max-h-44 overflow-y-auto whitespace-pre-wrap leading-relaxed">${escapeHtml(t.prompt)}</pre>
+                  </div>
+
+                  <!-- AI Response -->
+                  <div class="space-y-1">
+                    <div class="flex justify-between items-center">
+                      <span class="font-bold text-slate-500 uppercase tracking-wider text-[11px]">AI Response</span>
+                      <button onclick="copyRaw(\`${encodeURIComponent(t.ai_response)}\`)" class="text-[11px] text-blue-600 hover:underline">Copy</button>
+                    </div>
+                    <pre class="code-box p-3 rounded-lg font-mono text-[11px] max-h-44 overflow-y-auto whitespace-pre-wrap leading-relaxed">${escapeHtml(t.ai_response)}</pre>
+                  </div>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function filterSessions() {
+      const search = document.getElementById('search-input').value.toLowerCase();
+      const filtered = sessionsData.filter(s => {
+        const sidMatch = s.session_id.toLowerCase().includes(search);
+        const turnMatch = s.turns.some(t => `${t.user_query || ''} ${t.prompt || ''} ${t.ai_response || ''}`.toLowerCase().includes(search));
+        return sidMatch || turnMatch;
+      });
+      renderSessionsList(filtered);
+    }
+
+    // Send Specific Turn to Tester
+    function sendTurnToTester(sIndex, tIndex) {
+      const sess = sessionsData[sIndex];
+      if (!sess || !sess.turns[tIndex]) return;
+      const turn = sess.turns[tIndex];
+
+      document.getElementById('test-query').value = turn.user_query || '';
+      document.getElementById('prompt-a').value = turn.prompt || '';
+      openPage('tester');
+    }
+
+    // Presets
+    async function loadPresetsList() {
+      try {
+        const res = await fetch(`${BASE_URL}/api/prompts`);
+        presetsData = await res.json();
+        const sel = document.getElementById('preset-select');
+        sel.innerHTML = `<option value="">Load Default Preset Prompt...</option>` +
+          presetsData.map((p, i) => `<option value="${i}">${escapeHtml(p.name)}</option>`).join('');
+
+        if (presetsData.length > 0) {
+          document.getElementById('prompt-a').value = presetsData[0].prompt;
+        }
+      } catch (err) {
+        console.error("Presets load error:", err);
+      }
+    }
+
+    function loadPreset() {
+      const idx = document.getElementById('preset-select').value;
+      if (idx === "") return;
+      const preset = presetsData[idx];
+      if (preset) {
+        document.getElementById('prompt-a').value = preset.prompt;
+      }
+    }
+
+    // Run Test
+    async function runTest() {
+      const query = document.getElementById('test-query').value.trim();
+      const promptA = document.getElementById('prompt-a').value.trim();
+      const promptB = document.getElementById('prompt-b').value.trim();
+      const isCompare = document.getElementById('compare-checkbox').checked;
+
+      if (!query || !promptA) {
+        alert("Please enter a User Query and System Prompt!");
+        return;
+      }
+
+      const btn = document.getElementById('run-btn');
+      btn.disabled = true;
+      btn.innerText = "Processing...";
+
+      const resultBox = document.getElementById('result-box');
+      resultBox.classList.remove('hidden');
+
+      document.getElementById('output-a').innerText = "Running AI completion...";
+      document.getElementById('meta-a').innerText = "...";
+
+      const outputBBox = document.getElementById('output-b-box');
+      const diffBox = document.getElementById('diff-box');
+      const grid = document.getElementById('result-grid');
+
+      if (isCompare) {
+        outputBBox.classList.remove('hidden');
+        diffBox.classList.remove('hidden');
+        grid.className = "grid grid-cols-1 md:grid-cols-2 gap-6";
+        document.getElementById('output-b').innerText = "Running AI completion...";
+      } else {
+        outputBBox.classList.add('hidden');
+        diffBox.classList.add('hidden');
+        grid.className = "grid grid-cols-1 gap-6";
+      }
+
+      try {
+        const res = await fetch(`${BASE_URL}/api/test-prompt`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            mode: isCompare ? 'compare' : 'single',
+            user_query: query,
+            prompt_a: promptA,
+            prompt_b: isCompare ? promptB : null,
+            model: 'gpt-4o-mini',
+            temperature: 0.2,
+            max_tokens: 1000
+          })
+        });
+
+        const data = await res.json();
+        document.getElementById('output-a').innerText = data.output_a.text;
+        document.getElementById('meta-a').innerText = `${data.output_a.latency_ms} ms | ${data.output_a.tokens} tokens`;
+
+        if (isCompare && data.output_b) {
+          document.getElementById('output-b').innerText = data.output_b.text;
+          document.getElementById('meta-b').innerText = `${data.output_b.latency_ms} ms | ${data.output_b.tokens} tokens`;
+          if (data.diff_html) {
+            document.getElementById('diff-content').innerHTML = data.diff_html;
+          }
+        }
+      } catch (err) {
+        document.getElementById('output-a').innerText = `Error: ${err.message}`;
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = "🚀 Run Test";
+      }
+    }
+
+    function copyField(id) {
+      const text = document.getElementById(id).value;
+      navigator.clipboard.writeText(text);
+      alert("Copied to clipboard!");
+    }
+
+    function copyRaw(encoded) {
+      navigator.clipboard.writeText(decodeURIComponent(encoded));
+      alert("Copied to clipboard!");
+    }
+
+    // Startup
+    window.onload = function () {
+      fetchSessions();
+      loadPresetsList();
+      setInterval(fetchSessions, 5000);
+    };
+  </script>
+</body>
+
+</html>
